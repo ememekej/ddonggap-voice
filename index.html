@@ -3,1008 +3,343 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>똥값이 v3 · 폰값똥값</title>
+<meta name="theme-color" content="#06231c">
+<title>똥값이 v5 · 폰값똥값</title>
 <style>
-  :root {
-    --body-bg: #0f5143;
-    --body-dark: #0a3a30;
-    --screen-bg: #faf7ee;
-    --screen-ink: #17231f;
-    --muted: #5a6a64;
-    --accent: #ffd84d;
-    --accent-ink: #1d2010;
-    --line: #dfdac8;
-    --skt: #3b4fe0;
-    --kt: #d62d38;
-    --lg: #c4006b;
-    --chip-bg: #eee9d9;
-    --mic-red: #e03e3e;
-  }
-
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-
-  html, body {
-    margin: 0;
-    padding: 0;
-    background: var(--body-bg);
-    color: var(--screen-ink);
-    font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
-    min-height: 100%;
-    overflow-x: hidden;
-  }
-
-  body {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: max(10px, env(safe-area-inset-top)) 12px max(18px, env(safe-area-inset-bottom));
-  }
-
-  .device {
-    width: 100%;
-    max-width: 720px;
-    background: var(--body-dark);
-    border-radius: 28px;
-    padding: 12px;
-    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.36);
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-
-  .top-bezel {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 2px 8px;
-    color: #cde3dc;
-    font-size: 13px;
-    gap: 8px;
-  }
-
-  .brand {
-    font-weight: 800;
-    font-size: 17px;
-    color: var(--accent);
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .live-dot {
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    background: #55e595;
-    box-shadow: 0 0 8px #55e595;
-    animation: pulse 2s infinite;
-  }
-
-  .live-dot.listening {
-    background: #ff5b5b;
-    box-shadow: 0 0 10px #ff5b5b;
-    animation: pulseFast 0.7s infinite;
-  }
-
-  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
-  @keyframes pulseFast { 0%, 100% { opacity: 1; transform: scale(1.2); } 50% { opacity: 0.5; transform: scale(0.9); } }
-
-  .top-actions { display: flex; gap: 6px; align-items: center; }
-
-  .mini-btn {
-    border: 1px solid rgba(255,255,255,0.22);
-    background: rgba(255,255,255,0.08);
-    color: #eaf5f1;
-    font-size: 12px;
-    font-weight: 700;
-    padding: 6px 10px;
-    border-radius: 10px;
-    cursor: pointer;
-  }
-
-  .mini-btn.active {
-    background: var(--accent);
-    color: var(--accent-ink);
-    border-color: var(--accent);
-  }
-
-  .screen {
-    background: var(--screen-bg);
-    border-radius: 22px;
-    padding: 16px 14px 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  .stage {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 9px;
-  }
-
-  .face-wrap {
-    width: 220px;
-    height: 176px;
-    position: relative;
-    cursor: pointer;
-    user-select: none;
-    animation: floaty 3s ease-in-out infinite;
-    transition: transform 0.2s;
-  }
-
-  .face-wrap.mood-happy { animation: bounce 0.7s ease-in-out infinite alternate; }
-  .face-wrap.mood-wow { animation: pop 0.45s ease-out 1; }
-  .face-wrap.mood-think { animation: tilt 1.8s ease-in-out infinite alternate; }
-
-  @keyframes floaty { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
-  @keyframes bounce { 0% { transform: translateY(0) scale(1); } 100% { transform: translateY(-6px) scale(1.03); } }
-  @keyframes pop { 0% { transform: scale(0.92); } 60% { transform: scale(1.07); } 100% { transform: scale(1); } }
-  @keyframes tilt { 0% { transform: rotate(-2.5deg); } 100% { transform: rotate(2.5deg); } }
-
-  .eye-group {
-    transform-origin: center;
-    transform-box: fill-box;
-    animation: blink 4.2s infinite;
-  }
-  @keyframes blink { 0%, 46%, 50%, 96%, 100% { transform: scaleY(1); } 48%, 98% { transform: scaleY(0.08); } }
-
-  /* Mood layers */
-  .face-wrap .m-layer { opacity: 0; transition: opacity 0.15s; }
-  .face-wrap.mood-idle .m-idle,
-  .face-wrap.mood-happy .m-happy,
-  .face-wrap.mood-think .m-think,
-  .face-wrap.mood-wow .m-wow,
-  .face-wrap.mood-wink .m-wink { opacity: 1; }
-
-  .face-wrap.mood-happy .cheek,
-  .face-wrap.mood-wink .cheek { opacity: 0.95; }
-
-  /* Talking mouth override */
-  .face-wrap.talking .mouth-static { opacity: 0 !important; }
-  .face-wrap.talking .mouth-talk { opacity: 1 !important; animation: talk 0.18s infinite alternate; transform-box: fill-box; transform-origin: center; }
-  .face-wrap:not(.talking) .mouth-talk { opacity: 0; }
-
-  .face-wrap.listening .listen-ring { opacity: 1; animation: ring 1.1s infinite ease-out; transform-origin: center; transform-box: fill-box; }
-  .face-wrap:not(.listening) .listen-ring { opacity: 0; }
-
-  .think-dot { animation: tdot 1.2s infinite; }
-  .think-dot:nth-child(2) { animation-delay: 0.2s; }
-  .think-dot:nth-child(3) { animation-delay: 0.4s; }
-  @keyframes tdot { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
-
-  @keyframes talk { 0% { transform: scaleY(0.45) scaleX(0.92); } 100% { transform: scaleY(1.25) scaleX(1.08); } }
-  @keyframes ring { 0% { transform: scale(0.92); opacity: 0.78; } 100% { transform: scale(1.16); opacity: 0; } }
-
-  .bubble {
-    width: 100%;
-    background: #fff;
-    border: 2px solid var(--line);
-    border-radius: 18px;
-    padding: 14px 16px;
-    font-size: 16.5px;
-    line-height: 1.5;
-    min-height: 64px;
-    white-space: pre-line;
-    box-shadow: 0 3px 0 #e6e1cf;
-  }
-
-  .heard-line {
-    font-size: 13px;
-    color: var(--muted);
-    min-height: 18px;
-    text-align: center;
-  }
-
-  .mood-pill {
-    font-size: 11.5px;
-    font-weight: 700;
-    color: var(--body-bg);
-    background: #e3ece7;
-    padding: 3px 9px;
-    border-radius: 999px;
-  }
-
-  .mic-row { display: flex; gap: 8px; width: 100%; }
-
-  .mic-btn {
-    flex: 1;
-    border: none;
-    background: var(--body-bg);
-    color: var(--accent);
-    font-size: 18px;
-    font-weight: 800;
-    padding: 15px 14px;
-    border-radius: 16px;
-    cursor: pointer;
-    min-height: 54px;
-    box-shadow: 0 4px 0 var(--body-dark);
-  }
-  .mic-btn:active { transform: translateY(2px); }
-  .mic-btn.listening { background: var(--mic-red); color: #fff; box-shadow: 0 4px 0 #9f2525; }
-
-  .stop-btn {
-    border: 2px solid var(--line);
-    background: #fff;
-    color: var(--screen-ink);
-    font-size: 15px;
-    font-weight: 700;
-    padding: 0 16px;
-    border-radius: 16px;
-    cursor: pointer;
-    min-height: 54px;
-  }
-
-  .quick-row { display: flex; flex-wrap: wrap; gap: 7px; }
-  .qbtn {
-    border: none;
-    background: var(--chip-bg);
-    color: var(--screen-ink);
-    font-size: 13.5px;
-    font-weight: 700;
-    padding: 9px 12px;
-    border-radius: 12px;
-    min-height: 42px;
-    cursor: pointer;
-  }
-  .qbtn:active { background: var(--accent); }
-
-  .ask-bar { display: flex; gap: 7px; }
-  .ask-bar input {
-    flex: 1;
-    min-width: 0;
-    border: 2px solid var(--line);
-    border-radius: 13px;
-    padding: 10px 13px;
-    font-size: 15px;
-    background: #fff;
-    min-height: 45px;
-  }
-  .ask-bar button {
-    border: none;
-    background: var(--body-bg);
-    color: var(--accent);
-    font-weight: 800;
-    font-size: 15px;
-    padding: 0 16px;
-    border-radius: 13px;
-    min-height: 45px;
-    cursor: pointer;
-    white-space: nowrap;
-  }
-
-  .controls { display: flex; flex-wrap: wrap; gap: 7px; justify-content: space-between; }
-  .seg { display: inline-flex; background: #e9e4d3; border-radius: 11px; padding: 3px; gap: 2px; }
-  .seg button {
-    border: none;
-    background: transparent;
-    color: var(--muted);
-    font-size: 13px;
-    font-weight: 700;
-    padding: 7px 11px;
-    border-radius: 8px;
-    cursor: pointer;
-    min-height: 36px;
-  }
-  .seg button.active { background: var(--body-bg); color: #fff; }
-
-  .cards { display: grid; grid-template-columns: 1fr; gap: 8px; }
-  @media (min-width: 600px) { .cards { grid-template-columns: 1fr 1fr; } }
-
-  .pcard {
-    background: #fff;
-    border: 1.5px solid var(--line);
-    border-radius: 14px;
-    padding: 11px 12px;
-    cursor: pointer;
-  }
-  .pcard-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
-  .badge { font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 6px; color: #fff; }
-  .badge.SKT { background: var(--skt); }
-  .badge.KT { background: var(--kt); }
-  .badge.LG { background: var(--lg); }
-  .model-name { font-weight: 700; font-size: 14.5px; }
-  .price-main { font-weight: 900; font-size: 18px; color: var(--body-bg); margin: 3px 0; }
-  .plan-note { font-size: 12px; color: var(--muted); }
-
-  .settings-panel {
-    display: none;
-    background: #f1ede0;
-    border: 1.5px solid var(--line);
-    border-radius: 14px;
-    padding: 12px;
-    font-size: 13px;
-    gap: 8px;
-    flex-direction: column;
-  }
-  .settings-panel.open { display: flex; }
-  .settings-panel input, .settings-panel select {
-    width: 100%;
-    padding: 9px 10px;
-    border: 1.5px solid var(--line);
-    border-radius: 10px;
-    font-size: 13px;
-    background: #fff;
-  }
-  .settings-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-
-  .notice {
-    background: #f3efdf;
-    border-radius: 12px;
-    padding: 10px 12px;
-    font-size: 12px;
-    color: #46534e;
-    line-height: 1.48;
-  }
+:root{--bg:#06231c;--bg2:#0b3a2e;--accent:#ffd84d;--ink:#eaf5f1;--skt:#3b4fe0;--kt:#d62d38;--lg:#c4006b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hidden;
+ font-family:-apple-system,BlinkMacSystemFont,"Pretendard","Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+body{background:radial-gradient(ellipse at 50% 38%,var(--bg2),var(--bg) 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;
+ padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#face{width:min(88vw,62vh);aspect-ratio:240/192;animation:breathe 4s ease-in-out infinite;margin-bottom:12vh}
+@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.025) translateY(-5px)}}
+#face svg{width:100%;height:100%;overflow:visible}
+.blink{transform-box:fill-box;transform-origin:center;animation:blink 4.3s infinite}
+@keyframes blink{0%,46%,50%,96%,100%{transform:scaleY(1)}48%,98%{transform:scaleY(.08)}}
+.ml{opacity:0;transition:opacity .15s}
+#face.idle .m-idle,#face.happy .m-happy,#face.think .m-think,#face.wow .m-wow,#face.wink .m-wink{opacity:1}
+#face.happy .cheek,#face.wink .cheek{opacity:1}
+.cheek{opacity:.6;transition:opacity .2s}
+#mouth{transform-box:fill-box;transform-origin:center;opacity:0}
+#face.talking .mstatic{opacity:0!important}
+#face.talking #mouth{opacity:1}
+#ring{opacity:0;transform-box:fill-box;transform-origin:center}
+#face.listening #ring{animation:ring 1.3s infinite ease-out}
+@keyframes ring{0%{transform:scale(.94);opacity:.8}100%{transform:scale(1.18);opacity:0}}
+.tdot{animation:td 1.2s infinite}.tdot:nth-child(2){animation-delay:.2s}.tdot:nth-child(3){animation-delay:.4s}
+@keyframes td{0%,100%{opacity:.25}50%{opacity:1}}
+#cards{position:fixed;left:0;right:0;bottom:calc(74px + env(safe-area-inset-bottom));display:flex;gap:10px;overflow-x:auto;padding:10px 14px;
+ transform:translateY(130%);opacity:0;transition:transform .55s cubic-bezier(.2,.9,.3,1),opacity .4s;pointer-events:none}
+#cards.show{transform:none;opacity:1;pointer-events:auto}
+.card{flex:0 0 auto;min-width:200px;max-width:260px;background:#faf7ee;color:#17231f;border-radius:16px;padding:12px 14px;box-shadow:0 10px 26px rgba(0,0,0,.45)}
+.badge{display:inline-block;font-size:11px;font-weight:800;color:#fff;padding:2px 7px;border-radius:6px}
+.badge.SKT{background:var(--skt)}.badge.KT{background:var(--kt)}.badge.LG{background:var(--lg)}
+.cm{font-weight:700;font-size:14px;margin-top:5px}.cp{font-weight:900;font-size:21px;color:#0f5143;margin:3px 0}
+.cs{font-size:11.5px;color:#5a6a64;line-height:1.4}
+#bar{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+#dot{width:12px;height:12px;border-radius:50%;background:#667;flex:none}
+#dot.on{background:#55e595;box-shadow:0 0 10px #55e595}#dot.busy{background:var(--accent);animation:p .8s infinite}#dot.err{background:#ff5b5b}
+@keyframes p{50%{opacity:.3}}
+#status{font-size:12px;opacity:.75;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#go{border:0;border-radius:999px;background:var(--accent);color:#1d2010;font-weight:800;font-size:16px;padding:13px 26px}
+#go.live{background:#e03e3e;color:#fff}
+#cfg{border:0;background:rgba(255,255,255,.1);color:var(--ink);border-radius:50%;width:42px;height:42px;font-size:18px}
+#panel{position:fixed;inset:0;background:rgba(3,15,12,.92);display:none;align-items:center;justify-content:center;padding:18px;z-index:5}
+#panel.open{display:flex}
+#box{background:#faf7ee;color:#17231f;border-radius:18px;padding:16px;width:100%;max-width:420px;display:flex;flex-direction:column;gap:8px;font-size:13px;max-height:92vh;overflow:auto}
+#box input,#box select{width:100%;padding:10px;border:1.5px solid #dfdac8;border-radius:10px;font-size:14px;background:#fff}
+#box label{font-weight:700;margin-top:4px}
+#box button{border:0;border-radius:10px;padding:11px;font-weight:800;font-size:14px;background:#0f5143;color:var(--accent)}
+#box button.sub{background:#e9e4d3;color:#17231f}
+.hint{color:#5a6a64;font-size:11.5px;line-height:1.45}
+#privacy{position:fixed;top:calc(8px + env(safe-area-inset-top));left:0;right:0;text-align:center;font-size:10.5px;opacity:.45;padding:0 14px}
 </style>
 </head>
 <body>
-  <div class="device">
-    <div class="top-bezel">
-      <div class="brand"><span class="live-dot" id="liveDot"></span>똥값이 v3 · 폰값똥값</div>
-      <div class="top-actions">
-        <button class="mini-btn" id="loopBtn" type="button">연속듣기 OFF</button>
-        <button class="mini-btn active" id="voiceBtn" type="button">소리 ON</button>
-        <button class="mini-btn" id="cfgBtn" type="button">⚙️</button>
-      </div>
-    </div>
+<div id="privacy">이름·전화번호·생년월일·신분증 정보는 말씀하지 마세요. 이 화면은 저장하지 않아요. (무료 티어는 대화가 모델 개선에 쓰일 수 있어요)</div>
 
-    <div class="screen">
-      <div class="settings-panel" id="settingsPanel">
-        <strong>AI 자연스러운 목소리 설정 (이 폰에만 저장)</strong>
-        <span style="color:#5a6a64">Gemini API 키를 넣으면 ① 자연어·잡담 응대 + ② 감정 담긴 AI 성우 목소리로 말해요! (키가 없으면 기본 TTS + 시세표 모드로 무료 동작)</span>
-        <input id="apiKeyInput" type="password" placeholder="Gemini API 키 (AIza...)">
-        <select id="voiceNameSel">
-          <option value="Kore">목소리: Kore (밝고 또렷한 톤)</option>
-          <option value="Puck">목소리: Puck (귀엽고 활기찬 톤)</option>
-          <option value="Aoede">목소리: Aoede (따뜻하고 친절한 톤)</option>
-        </select>
-        <select id="aiVoiceToggle">
-          <option value="on">Gemini AI 감정 목소리 사용 (추천 · 소액 한도 사용)</option>
-          <option value="off">폰 기본 TTS만 사용 (빠름 · 무료)</option>
-        </select>
-        <div class="settings-row">
-          <button type="button" class="qbtn" id="saveKeyBtn" style="background:#0f5143;color:#ffd84d;">저장</button>
-          <button type="button" class="qbtn" id="clearKeyBtn">키 지우기</button>
-          <span id="keyStatus" style="color:#5a6a64;font-weight:700;"></span>
-        </div>
-      </div>
+<div id="face" class="idle">
+<svg viewBox="0 0 240 192">
+ <rect id="ring" x="26" y="64" width="188" height="114" rx="44" fill="none" stroke="#ff7b7b" stroke-width="6"/>
+ <path d="M120 30 C120 16,104 8,94 18 C90 26,106 32,120 30Z" fill="#50c878"/>
+ <path d="M120 30 C122 14,140 8,148 20 C150 28,134 34,120 30Z" fill="#2ea861"/>
+ <rect x="117" y="27" width="6" height="13" rx="3" fill="#207a49"/>
+ <path d="M40 80 C40 40,200 40,200 80Z" fill="#0f5143"/>
+ <rect x="32" y="74" width="176" height="16" rx="8" fill="#ffd84d"/>
+ <g class="ml m-wow" fill="#ffd84d"><path d="M206 54l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/><path d="M36 48l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></g>
+ <g class="ml m-think" fill="#ffd84d"><circle class="tdot" cx="196" cy="54" r="4"/><circle class="tdot" cx="209" cy="46" r="5.5"/><circle class="tdot" cx="222" cy="36" r="7"/></g>
+ <rect x="38" y="82" width="164" height="90" rx="36" fill="#fffdf7" stroke="#0f5143" stroke-width="5"/>
+ <ellipse class="cheek" cx="70" cy="136" rx="12" ry="7" fill="#ffb8a8"/><ellipse class="cheek" cx="170" cy="136" rx="12" ry="7" fill="#ffb8a8"/>
+ <g class="ml m-idle blink"><ellipse cx="90" cy="118" rx="9.5" ry="13" fill="#17231f"/><circle cx="93" cy="113" r="3.4" fill="#fff"/><ellipse cx="150" cy="118" rx="9.5" ry="13" fill="#17231f"/><circle cx="153" cy="113" r="3.4" fill="#fff"/></g>
+ <g class="ml m-happy"><path d="M78 121Q90 103 102 121" fill="none" stroke="#17231f" stroke-width="5.8" stroke-linecap="round"/><path d="M138 121Q150 103 162 121" fill="none" stroke="#17231f" stroke-width="5.8" stroke-linecap="round"/></g>
+ <g class="ml m-think"><ellipse cx="90" cy="114" rx="8.5" ry="10.5" fill="#17231f"/><circle cx="93" cy="110" r="2.8" fill="#fff"/><ellipse cx="150" cy="114" rx="8.5" ry="10.5" fill="#17231f"/><circle cx="153" cy="110" r="2.8" fill="#fff"/><path d="M79 98Q90 94 99 99M141 101Q150 94 161 98" fill="none" stroke="#17231f" stroke-width="3.5" stroke-linecap="round"/></g>
+ <g class="ml m-wow"><circle cx="90" cy="118" r="12.5" fill="#17231f"/><circle cx="94" cy="113" r="4.2" fill="#fff"/><circle cx="150" cy="118" r="12.5" fill="#17231f"/><circle cx="154" cy="113" r="4.2" fill="#fff"/></g>
+ <g class="ml m-wink"><ellipse cx="90" cy="118" rx="9.5" ry="13" fill="#17231f"/><circle cx="93" cy="113" r="3.4" fill="#fff"/><path d="M138 119Q150 107 162 119" fill="none" stroke="#17231f" stroke-width="5.8" stroke-linecap="round"/></g>
+ <path class="ml m-idle mstatic" d="M107 142Q120 152 133 142" fill="none" stroke="#17231f" stroke-width="4.5" stroke-linecap="round"/>
+ <path class="ml m-happy mstatic" d="M103 139Q120 157 137 139" fill="none" stroke="#17231f" stroke-width="4.8" stroke-linecap="round"/>
+ <path class="ml m-think mstatic" d="M111 144Q120 140 129 144" fill="none" stroke="#17231f" stroke-width="4.2" stroke-linecap="round"/>
+ <circle class="ml m-wow mstatic" cx="120" cy="146" r="8.5" fill="#d95d5d" stroke="#17231f" stroke-width="3.2"/>
+ <path class="ml m-wink mstatic" d="M106 143Q123 153 135 137" fill="none" stroke="#17231f" stroke-width="4.6" stroke-linecap="round"/>
+ <ellipse id="mouth" cx="120" cy="145" rx="12" ry="9" fill="#d95d5d" stroke="#17231f" stroke-width="3.5"/>
+</svg>
+</div>
 
-      <div class="stage">
-        <div class="face-wrap mood-idle" id="faceWrap" aria-label="똥값이 얼굴">
-          <svg viewBox="0 0 240 192" width="100%" height="100%">
-            <rect class="listen-ring" x="26" y="64" width="188" height="114" rx="44" fill="none" stroke="#ff5b5b" stroke-width="6"/>
-            <!-- Sprout -->
-            <path d="M120 30 C120 16, 104 8, 94 18 C90 26, 106 32, 120 30 Z" fill="#50c878"/>
-            <path d="M120 30 C122 14, 140 8, 148 20 C150 28, 134 34, 120 30 Z" fill="#2ea861"/>
-            <rect x="117" y="27" width="6" height="13" rx="3" fill="#207a49"/>
-            <!-- Cap -->
-            <path d="M40 80 C40 40, 200 40, 200 80 Z" fill="#0f5143"/>
-            <rect x="32" y="74" width="176" height="16" rx="8" fill="#ffd84d"/>
-            <!-- Wow sparkle -->
-            <g class="m-layer m-wow" fill="#ffd84d">
-              <path d="M206 54 L209 62 L217 65 L209 68 L206 76 L203 68 L195 65 L203 62 Z"/>
-              <path d="M36 48 L38 54 L44 56 L38 58 L36 64 L34 58 L28 56 L34 54 Z"/>
-            </g>
-            <!-- Thinking dots -->
-            <g class="m-layer m-think" fill="#ffd84d">
-              <circle class="think-dot" cx="196" cy="54" r="4"/>
-              <circle class="think-dot" cx="209" cy="46" r="5.5"/>
-              <circle class="think-dot" cx="222" cy="36" r="7"/>
-            </g>
-            <!-- Face body -->
-            <rect x="38" y="82" width="164" height="90" rx="36" fill="#fffdf7" stroke="#0f5143" stroke-width="5"/>
-            <ellipse class="cheek" cx="70" cy="136" rx="12" ry="7" fill="#ffb8a8" opacity="0.68"/>
-            <ellipse class="cheek" cx="170" cy="136" rx="12" ry="7" fill="#ffb8a8" opacity="0.68"/>
+<div id="cards"></div>
 
-            <!-- IDLE eyes -->
-            <g class="m-layer m-idle eye-group">
-              <ellipse cx="90" cy="118" rx="9.5" ry="13" fill="#17231f"/>
-              <circle cx="93" cy="113" r="3.4" fill="#fff"/>
-              <ellipse cx="150" cy="118" rx="9.5" ry="13" fill="#17231f"/>
-              <circle cx="153" cy="113" r="3.4" fill="#fff"/>
-            </g>
-            <!-- HAPPY eyes -->
-            <g class="m-layer m-happy">
-              <path d="M78 121 Q90 103 102 121" fill="none" stroke="#17231f" stroke-width="5.8" stroke-linecap="round"/>
-              <path d="M138 121 Q150 103 162 121" fill="none" stroke="#17231f" stroke-width="5.8" stroke-linecap="round"/>
-            </g>
-            <!-- THINK eyes -->
-            <g class="m-layer m-think">
-              <ellipse cx="90" cy="114" rx="8.5" ry="10.5" fill="#17231f"/>
-              <circle cx="93" cy="110" r="2.8" fill="#fff"/>
-              <ellipse cx="150" cy="114" rx="8.5" ry="10.5" fill="#17231f"/>
-              <circle cx="153" cy="110" r="2.8" fill="#fff"/>
-              <path d="M79 98 Q90 94 99 99" fill="none" stroke="#17231f" stroke-width="3.5" stroke-linecap="round"/>
-              <path d="M141 101 Q150 94 161 98" fill="none" stroke="#17231f" stroke-width="3.5" stroke-linecap="round"/>
-            </g>
-            <!-- WOW eyes -->
-            <g class="m-layer m-wow">
-              <circle cx="90" cy="118" r="12.5" fill="#17231f"/>
-              <circle cx="94" cy="113" r="4.2" fill="#fff"/>
-              <circle cx="150" cy="118" r="12.5" fill="#17231f"/>
-              <circle cx="154" cy="113" r="4.2" fill="#fff"/>
-            </g>
-            <!-- WINK eyes -->
-            <g class="m-layer m-wink">
-              <ellipse cx="90" cy="118" rx="9.5" ry="13" fill="#17231f"/>
-              <circle cx="93" cy="113" r="3.4" fill="#fff"/>
-              <path d="M138 119 Q150 107 162 119" fill="none" stroke="#17231f" stroke-width="5.8" stroke-linecap="round"/>
-            </g>
+<div id="bar">
+ <span id="dot"></span><span id="status">대기 중</span>
+ <button id="go" type="button">대화 시작</button>
+ <button id="cfg" type="button" aria-label="설정">⚙️</button>
+</div>
 
-            <!-- Mouths -->
-            <path class="m-layer m-idle mouth-static" d="M107 142 Q120 152 133 142" fill="none" stroke="#17231f" stroke-width="4.5" stroke-linecap="round"/>
-            <path class="m-layer m-happy mouth-static" d="M103 139 Q120 157 137 139" fill="none" stroke="#17231f" stroke-width="4.8" stroke-linecap="round"/>
-            <path class="m-layer m-think mouth-static" d="M111 144 Q120 140 129 144" fill="none" stroke="#17231f" stroke-width="4.2" stroke-linecap="round"/>
-            <circle class="m-layer m-wow mouth-static" cx="120" cy="146" r="8.5" fill="#d95d5d" stroke="#17231f" stroke-width="3.2"/>
-            <path class="m-layer m-wink mouth-static" d="M106 143 Q123 153 135 137" fill="none" stroke="#17231f" stroke-width="4.6" stroke-linecap="round"/>
-
-            <!-- Talking mouth -->
-            <ellipse class="mouth-talk" cx="120" cy="145" rx="12" ry="9" fill="#d95d5d" stroke="#17231f" stroke-width="3.5"/>
-          </svg>
-        </div>
-
-        <span class="mood-pill" id="moodPill">기분: 반가움 😊</span>
-        <div class="bubble" id="bubble">어~ 어서 오세요! 폰값똥값 똥값이예요 😊
-아래 「말 걸기」 누르시고 오늘 궁금하신 기종 편하게 물어보세요!</div>
-        <div class="heard-line" id="heardLine"></div>
-
-        <div class="mic-row">
-          <button type="button" class="mic-btn" id="micBtn">🎤 말 걸기</button>
-          <button type="button" class="stop-btn" id="stopBtn">멈춤</button>
-        </div>
-      </div>
-
-      <div class="quick-row">
-        <button class="qbtn" data-q="오늘 s26 얼마야">갤럭시 S26</button>
-        <button class="qbtn" data-q="S26 Ultra 알려줘">S26 Ultra</button>
-        <button class="qbtn" data-q="Z 플립8 얼마야">Z 플립8</button>
-        <button class="qbtn" data-q="아이폰 18 프로 얼마야">아이폰 18 Pro</button>
-        <button class="qbtn" data-q="효도폰 추천해줘">효도·입문폰</button>
-        <button class="qbtn" data-q="결제와 신분증">결제·서류</button>
-        <button class="qbtn" data-q="가입제한 해지">가입제한</button>
-      </div>
-
-      <form class="ask-bar" id="askForm">
-        <input id="askInput" type="text" placeholder="예: 오늘 s26 얼마야, 아이폰 18 프로 기변">
-        <button type="submit">질문</button>
-      </form>
-
-      <div class="controls">
-        <div class="seg" id="carrierSeg">
-          <button type="button" data-c="ALL" class="active">전체</button>
-          <button type="button" data-c="SKT">SKT</button>
-          <button type="button" data-c="KT">KT</button>
-          <button type="button" data-c="LG U+">LG U+</button>
-        </div>
-        <div class="seg" id="typeSeg">
-          <button type="button" data-t="move" class="active">번호이동</button>
-          <button type="button" data-t="change">기기변경</button>
-        </div>
-      </div>
-
-      <div class="cards" id="cards"></div>
-
-      <div class="notice">
-        · 기준: 2026-12-26(토) 12:00 · 오후 6시까지 방문·상담 시작 · 오후 7시 개통분까지.<br>
-        · 기기값은 부가·보험 포함 기준이며, 24개월 약정 · 할부 수수료 연 5.9% · 유심 8,800원 별도.<br>
-        · 기기값은 할부 또는 통신사 일시불 결제 (공주페이·매장 카드단말기 불가).<br>
-        · 손님 이름·전화번호·생년월일·신분증 정보는 말하거나 입력하지 마세요.
-      </div>
-    </div>
-  </div>
+<div id="panel"><div id="box">
+ <strong>설정 (이 폰에만 저장돼요)</strong>
+ <label>Gemini API 키</label>
+ <input id="kKey" type="password" placeholder="AIza..." autocomplete="off">
+ <label>모델</label>
+ <input id="kModel" type="text" placeholder="gemini-live-1">
+ <label>목소리</label>
+ <select id="kVoice"><option>Kore</option><option>Puck</option><option>Aoede</option><option>Leda</option><option>Zephyr</option></select>
+ <label>시세표 구글 시트 CSV 주소 (선택)</label>
+ <input id="kCsv" type="url" placeholder="https://docs.google.com/spreadsheets/d/.../pub?output=csv">
+ <div class="hint">첫 줄 제목: c, m, plan, move, change, extra, date. 비워 두면 내장 시세표(2026-12-26 12:00 기준)를 써요. 대화 시작할 때와 10분마다 자동 갱신해요.</div>
+ <button id="kSave" type="button">저장</button>
+ <button id="kClear" class="sub" type="button">키 지우기</button>
+ <button id="kClose" class="sub" type="button">닫기</button>
+</div></div>
 
 <script>
-const ITEMS = [
-  { c: "SKT", m: "갤럭시 S26 256G", plan: "베스트 109(넷플릭스) · 월 109,000원", move: "기기값 없음 + 매장 지원 3만원", change: "2만원", extra: "마이스마트콜3 +2, T올케어플러스6 +2", date: "요금제 2027-06-30 · 회선/반환 2027-07-01" },
-  { c: "SKT", m: "갤럭시 S26 Ultra 256G", plan: "베스트 109(넷플릭스) · 월 109,000원", move: "51만원", change: "56만원", extra: "마이스마트콜3 +2, T올케어플러스6 +2", date: "요금제 2027-06-30 · 회선/반환 2027-07-01" },
-  { c: "SKT", m: "갤럭시 Z 플립8 256G", plan: "베스트 109(넷플릭스) · 월 109,000원", move: "40만원", change: "45만원", extra: "마이스마트콜3 +2, T올케어플러스6 +2", date: "요금제 2027-06-30 · 회선/반환 2027-07-01" },
-  { c: "SKT", m: "갤럭시 Z 폴드8 256G", plan: "베스트 109(넷플릭스) · 월 109,000원", move: "104만원", change: "88만원", extra: "마이스마트콜3 +2, T올케어플러스6 +2", date: "요금제 2027-06-30 · 회선/반환 2027-07-01" },
-  { c: "SKT", m: "갤럭시 Z 폴드8 Ultra 256G", plan: "베스트 109(넷플릭스) · 월 109,000원", move: "129만원", change: "134만원", extra: "마이스마트콜3 +2, T올케어플러스6 +2", date: "요금제 2027-06-30 · 회선/반환 2027-07-01" },
-  { c: "SKT", m: "아이폰 18 Pro 256G", plan: "베스트 109(넷플릭스) · 월 109,000원", move: "91만원", change: "107만원", extra: "마이스마트콜3 +2, T올케어플러스6 +2", date: "요금제 2027-06-30 · 회선/반환 2027-07-01" },
-  { c: "SKT", m: "아이폰 18 Pro Max 256G", plan: "베스트 109(넷플릭스) · 월 109,000원", move: "179만원", change: "185만원", extra: "마이스마트콜3 +2, T올케어플러스6 +2", date: "요금제 2027-06-30 · 회선/반환 2027-07-01" },
-  { c: "SKT", m: "갤럭시 A17 LTE 128G", plan: "베스트 99(넷플릭스) · 월 99,000원", move: "4만원", change: "18.9만원", extra: "T올케어플러스6 +2", date: "요금제 2027-06-30 · 회선/반환 2027-07-01" },
+let ITEMS = [{"c":"SKT","m":"갤럭시 S26 256G","plan":"베스트 109(넷플릭스) · 월 109,000원","move":"기기값 없음 + 매장 지원 3만원","change":"2만원","extra":"마이스마트콜3 +2, T올케어플러스6 +2","date":"요금제 2027-06-30 · 회선/반환 2027-07-01"},{"c":"SKT","m":"갤럭시 S26 Ultra 256G","plan":"베스트 109(넷플릭스) · 월 109,000원","move":"51만원","change":"56만원","extra":"마이스마트콜3 +2, T올케어플러스6 +2","date":"요금제 2027-06-30 · 회선/반환 2027-07-01"},{"c":"SKT","m":"갤럭시 Z 플립8 256G","plan":"베스트 109(넷플릭스) · 월 109,000원","move":"40만원","change":"45만원","extra":"마이스마트콜3 +2, T올케어플러스6 +2","date":"요금제 2027-06-30 · 회선/반환 2027-07-01"},{"c":"SKT","m":"갤럭시 Z 폴드8 256G","plan":"베스트 109(넷플릭스) · 월 109,000원","move":"104만원","change":"88만원","extra":"마이스마트콜3 +2, T올케어플러스6 +2","date":"요금제 2027-06-30 · 회선/반환 2027-07-01"},{"c":"SKT","m":"갤럭시 Z 폴드8 Ultra 256G","plan":"베스트 109(넷플릭스) · 월 109,000원","move":"129만원","change":"134만원","extra":"마이스마트콜3 +2, T올케어플러스6 +2","date":"요금제 2027-06-30 · 회선/반환 2027-07-01"},{"c":"SKT","m":"아이폰 18 Pro 256G","plan":"베스트 109(넷플릭스) · 월 109,000원","move":"91만원","change":"107만원","extra":"마이스마트콜3 +2, T올케어플러스6 +2","date":"요금제 2027-06-30 · 회선/반환 2027-07-01"},{"c":"SKT","m":"아이폰 18 Pro Max 256G","plan":"베스트 109(넷플릭스) · 월 109,000원","move":"179만원","change":"185만원","extra":"마이스마트콜3 +2, T올케어플러스6 +2","date":"요금제 2027-06-30 · 회선/반환 2027-07-01"},{"c":"SKT","m":"갤럭시 A17 LTE 128G","plan":"베스트 99(넷플릭스) · 월 99,000원","move":"4만원","change":"18.9만원","extra":"T올케어플러스6 +2","date":"요금제 2027-06-30 · 회선/반환 2027-07-01"},{"c":"KT","m":"갤럭시 S26 256G","plan":"초이스 더블(유튜브+넷플) · 월 120,000원","move":"기기값 없음 + 매장 지원 22만원","change":"10만원","extra":"필수팩 L +11, 폰케어 +1, OTT 구독 +4","date":"요금제·회선/반환 2027-06-28"},{"c":"KT","m":"갤럭시 S26+ 256G","plan":"초이스 더블(유튜브+넷플) · 월 120,000원","move":"4만원","change":"41만원","extra":"필수팩 L +11, 폰케어 +1, OTT 구독 +4","date":"요금제·회선/반환 2027-06-28"},{"c":"KT","m":"갤럭시 S26 Ultra 256G","plan":"초이스 더블(유튜브+넷플) · 월 120,000원","move":"39만원","change":"76만원","extra":"필수팩 L +11, 폰케어 +1, OTT 구독 +4","date":"요금제·회선/반환 2027-06-28"},{"c":"KT","m":"갤럭시 Z 플립8 256G","plan":"초이스 더블(유튜브+넷플) · 월 120,000원","move":"39만원","change":"58만원","extra":"필수팩 L +11, 폰케어 +1, OTT 구독 +4","date":"요금제·회선/반환 2027-06-28"},{"c":"KT","m":"갤럭시 Z 폴드8 256G","plan":"초이스 더블(유튜브+넷플) · 월 120,000원","move":"86만원","change":"112만원","extra":"필수팩 L +11, 폰케어 +1, OTT 구독 +4","date":"요금제·회선/반환 2027-06-28"},{"c":"KT","m":"갤럭시 Z 폴드8 Ultra 256G","plan":"초이스 더블(유튜브+넷플) · 월 120,000원","move":"129만원","change":"148만원","extra":"필수팩 L +11, 폰케어 +1, OTT 구독 +4","date":"요금제·회선/반환 2027-06-28"},{"c":"KT","m":"아이폰 18 Pro 256G","plan":"초이스 더블(유튜브+넷플) · 월 120,000원","move":"71만원","change":"103만원","extra":"필수팩 L +11, 폰케어 +1, OTT 구독 +4","date":"요금제·회선/반환 2027-06-28"},{"c":"KT","m":"아이폰 18 Pro Max 256G","plan":"초이스 더블(유튜브+넷플) · 월 120,000원","move":"115만원","change":"147만원","extra":"필수팩 L +11, 폰케어 +1, OTT 구독 +4","date":"요금제·회선/반환 2027-06-28"},{"c":"KT","m":"갤럭시 A17 LTE 128G","plan":"베이직 4GB · 월 37,000원","move":"상담 때 확인","change":"상담 때 확인","extra":"필수팩 L +6, 폰케어 +1, OTT 구독 +4","date":"요금제·회선/반환 2027-06-28"},{"c":"LG U+","m":"갤럭시 S26 256G","plan":"플러스플랜 115 · 월 115,000원","move":"기기값 없음 + 매장 지원 22만원","change":"기기값 없음 + 매장 지원 7만원","extra":"V컬러링+벨링 +4, 폰교체 패스 +5, sam+구글 원 +4, 인터넷 미결합 +1","date":"요금제·회선/반환 2027-06-25"},{"c":"LG U+","m":"갤럭시 S26 Ultra 256G","plan":"플러스플랜 115 · 월 115,000원","move":"28만원","change":"59만원","extra":"V컬러링+벨링 +4, 폰교체 패스 +5, sam+구글 원 +4, 인터넷 미결합 +1","date":"요금제·회선/반환 2027-06-25"},{"c":"LG U+","m":"갤럭시 Z 플립8 256G","plan":"플러스플랜 115 · 월 115,000원","move":"30만원","change":"34만원","extra":"V컬러링+벨링 +4, 폰교체 패스 +5, sam+구글 원 +4, 인터넷 미결합 +1","date":"요금제·회선/반환 2027-06-25"},{"c":"LG U+","m":"갤럭시 Z 폴드8 256G","plan":"플러스플랜 115 · 월 115,000원","move":"93만원","change":"83만원","extra":"V컬러링+벨링 +4, 폰교체 패스 +5, sam+구글 원 +4, 인터넷 미결합 +1","date":"요금제·회선/반환 2027-06-25"},{"c":"LG U+","m":"갤럭시 Z 폴드8 Ultra 256G","plan":"플러스플랜 115 · 월 115,000원","move":"109만원","change":"113만원","extra":"V컬러링+벨링 +4, 폰교체 패스 +5, sam+구글 원 +4, 인터넷 미결합 +1","date":"요금제·회선/반환 2027-06-25"},{"c":"LG U+","m":"아이폰 18 Pro 256G","plan":"플러스플랜 115 · 월 115,000원","move":"72만원","change":"90만원","extra":"V컬러링+벨링 +4, 폰교체 패스 +5, sam+구글 원 +4, 인터넷 미결합 +1","date":"요금제·회선/반환 2027-06-25"},{"c":"LG U+","m":"아이폰 18 Pro Max 256G","plan":"플러스플랜 115 · 월 115,000원","move":"118만원","change":"135만원","extra":"V컬러링+벨링 +4, 폰교체 패스 +5, sam+구글 원 +4, 인터넷 미결합 +1","date":"요금제·회선/반환 2027-06-25"},{"c":"LG U+","m":"갤럭시 버디5 128G","plan":"데이터플랜 9GB · 월 47,000원","move":"기기값 없음 + 매장 지원 25만원","change":"1만원","extra":"V컬러링+벨링 +4, 폰교체 패스 +5, sam+구글 원 +4, 인터넷 미결합 +1","date":"요금제·회선/반환 2027-06-25"}];
+const BUILTIN = ITEMS.slice();
+const $ = id => document.getElementById(id);
+const face = $("face"), cardsEl = $("cards"), dot = $("dot"), statusEl = $("status"), goBtn = $("go"), mouth = $("mouth");
+const LS = k => localStorage.getItem("ddonggap_" + k) || "";
 
-  { c: "KT", m: "갤럭시 S26 256G", plan: "초이스 더블(유튜브+넷플) · 월 120,000원", move: "기기값 없음 + 매장 지원 22만원", change: "10만원", extra: "필수팩 L +11, 폰케어 +1, OTT 구독 +4", date: "요금제·회선/반환 2027-06-28" },
-  { c: "KT", m: "갤럭시 S26+ 256G", plan: "초이스 더블(유튜브+넷플) · 월 120,000원", move: "4만원", change: "41만원", extra: "필수팩 L +11, 폰케어 +1, OTT 구독 +4", date: "요금제·회선/반환 2027-06-28" },
-  { c: "KT", m: "갤럭시 S26 Ultra 256G", plan: "초이스 더블(유튜브+넷플) · 월 120,000원", move: "39만원", change: "76만원", extra: "필수팩 L +11, 폰케어 +1, OTT 구독 +4", date: "요금제·회선/반환 2027-06-28" },
-  { c: "KT", m: "갤럭시 Z 플립8 256G", plan: "초이스 더블(유튜브+넷플) · 월 120,000원", move: "39만원", change: "58만원", extra: "필수팩 L +11, 폰케어 +1, OTT 구독 +4", date: "요금제·회선/반환 2027-06-28" },
-  { c: "KT", m: "갤럭시 Z 폴드8 256G", plan: "초이스 더블(유튜브+넷플) · 월 120,000원", move: "86만원", change: "112만원", extra: "필수팩 L +11, 폰케어 +1, OTT 구독 +4", date: "요금제·회선/반환 2027-06-28" },
-  { c: "KT", m: "갤럭시 Z 폴드8 Ultra 256G", plan: "초이스 더블(유튜브+넷플) · 월 120,000원", move: "129만원", change: "148만원", extra: "필수팩 L +11, 폰케어 +1, OTT 구독 +4", date: "요금제·회선/반환 2027-06-28" },
-  { c: "KT", m: "아이폰 18 Pro 256G", plan: "초이스 더블(유튜브+넷플) · 월 120,000원", move: "71만원", change: "103만원", extra: "필수팩 L +11, 폰케어 +1, OTT 구독 +4", date: "요금제·회선/반환 2027-06-28" },
-  { c: "KT", m: "아이폰 18 Pro Max 256G", plan: "초이스 더블(유튜브+넷플) · 월 120,000원", move: "115만원", change: "147만원", extra: "필수팩 L +11, 폰케어 +1, OTT 구독 +4", date: "요금제·회선/반환 2027-06-28" },
-  { c: "KT", m: "갤럭시 A17 LTE 128G", plan: "베이직 4GB · 월 37,000원", move: "상담 때 확인", change: "상담 때 확인", extra: "필수팩 L +6, 폰케어 +1, OTT 구독 +4", date: "요금제·회선/반환 2027-06-28" },
-
-  { c: "LG U+", m: "갤럭시 S26 256G", plan: "플러스플랜 115 · 월 115,000원", move: "기기값 없음 + 매장 지원 22만원", change: "기기값 없음 + 매장 지원 7만원", extra: "V컬러링+벨링 +4, 폰교체 패스 +5, sam+구글 원 +4, 인터넷 미결합 +1", date: "요금제·회선/반환 2027-06-25" },
-  { c: "LG U+", m: "갤럭시 S26 Ultra 256G", plan: "플러스플랜 115 · 월 115,000원", move: "28만원", change: "59만원", extra: "V컬러링+벨링 +4, 폰교체 패스 +5, sam+구글 원 +4, 인터넷 미결합 +1", date: "요금제·회선/반환 2027-06-25" },
-  { c: "LG U+", m: "갤럭시 Z 플립8 256G", plan: "플러스플랜 115 · 월 115,000원", move: "30만원", change: "34만원", extra: "V컬러링+벨링 +4, 폰교체 패스 +5, sam+구글 원 +4, 인터넷 미결합 +1", date: "요금제·회선/반환 2027-06-25" },
-  { c: "LG U+", m: "갤럭시 Z 폴드8 256G", plan: "플러스플랜 115 · 월 115,000원", move: "93만원", change: "83만원", extra: "V컬러링+벨링 +4, 폰교체 패스 +5, sam+구글 원 +4, 인터넷 미결합 +1", date: "요금제·회선/반환 2027-06-25" },
-  { c: "LG U+", m: "갤럭시 Z 폴드8 Ultra 256G", plan: "플러스플랜 115 · 월 115,000원", move: "109만원", change: "113만원", extra: "V컬러링+벨링 +4, 폰교체 패스 +5, sam+구글 원 +4, 인터넷 미결합 +1", date: "요금제·회선/반환 2027-06-25" },
-  { c: "LG U+", m: "아이폰 18 Pro 256G", plan: "플러스플랜 115 · 월 115,000원", move: "72만원", change: "90만원", extra: "V컬러링+벨링 +4, 폰교체 패스 +5, sam+구글 원 +4, 인터넷 미결합 +1", date: "요금제·회선/반환 2027-06-25" },
-  { c: "LG U+", m: "아이폰 18 Pro Max 256G", plan: "플러스플랜 115 · 월 115,000원", move: "118만원", change: "135만원", extra: "V컬러링+벨링 +4, 폰교체 패스 +5, sam+구글 원 +4, 인터넷 미결합 +1", date: "요금제·회선/반환 2027-06-25" },
-  { c: "LG U+", m: "갤럭시 버디5 128G", plan: "데이터플랜 9GB · 월 47,000원", move: "기기값 없음 + 매장 지원 25만원", change: "1만원", extra: "V컬러링+벨링 +4, 폰교체 패스 +5, sam+구글 원 +4, 인터넷 미결합 +1", date: "요금제·회선/반환 2027-06-25" }
-];
-
-const MOOD_LABEL = {
-  idle: "기분: 대기 중 🙂",
-  happy: "기분: 신남 😊",
-  think: "기분: 고민 중 🤔",
-  wow: "기분: 반짝 놀람 ✨",
-  wink: "기분: 윙크 😉"
+// ---------- 설정 ----------
+$("kKey").value = LS("gemini_key"); $("kModel").value = LS("live_model") || "gemini-live-1";
+$("kVoice").value = LS("voice_name") || "Kore"; $("kCsv").value = LS("csv_url");
+$("cfg").onclick = () => $("panel").classList.add("open");
+$("kClose").onclick = () => $("panel").classList.remove("open");
+$("kSave").onclick = () => {
+  localStorage.setItem("ddonggap_gemini_key", $("kKey").value.trim());
+  localStorage.setItem("ddonggap_live_model", $("kModel").value.trim() || "gemini-live-1");
+  localStorage.setItem("ddonggap_voice_name", $("kVoice").value);
+  localStorage.setItem("ddonggap_csv_url", $("kCsv").value.trim());
+  $("panel").classList.remove("open"); setStatus("저장됨", "on");
 };
+$("kClear").onclick = () => { localStorage.removeItem("ddonggap_gemini_key"); $("kKey").value = ""; setStatus("키 삭제됨", ""); };
 
-let curCarrier = "ALL";
-let curType = "move";
-let curQuery = "";
-let soundOn = true;
-let loopMode = false;
-let isListening = false;
-let recognition = null;
-let currentAudio = null;
-let fallbackTalkTimer = null;
+function setStatus(t, cls) { statusEl.textContent = t; dot.className = cls || ""; }
+function setMood(m) { face.classList.remove("idle","happy","think","wow","wink"); face.classList.add(["happy","think","wow","wink"].includes(m) ? m : "idle"); }
 
-const faceWrap = document.getElementById("faceWrap");
-const moodPill = document.getElementById("moodPill");
-const liveDot = document.getElementById("liveDot");
-const bubble = document.getElementById("bubble");
-const heardLine = document.getElementById("heardLine");
-const micBtn = document.getElementById("micBtn");
-const stopBtn = document.getElementById("stopBtn");
-const loopBtn = document.getElementById("loopBtn");
-const voiceBtn = document.getElementById("voiceBtn");
-const cfgBtn = document.getElementById("cfgBtn");
-const settingsPanel = document.getElementById("settingsPanel");
-const apiKeyInput = document.getElementById("apiKeyInput");
-const voiceNameSel = document.getElementById("voiceNameSel");
-const aiVoiceToggle = document.getElementById("aiVoiceToggle");
-const keyStatus = document.getElementById("keyStatus");
-const cardsEl = document.getElementById("cards");
-const askForm = document.getElementById("askForm");
-const askInput = document.getElementById("askInput");
-
-apiKeyInput.value = localStorage.getItem("ddonggap_gemini_key") || "";
-voiceNameSel.value = localStorage.getItem("ddonggap_voice_name") || "Kore";
-aiVoiceToggle.value = localStorage.getItem("ddonggap_ai_voice") || "on";
-updateKeyStatus();
-
-function updateKeyStatus() {
-  const has = !!localStorage.getItem("ddonggap_gemini_key");
-  keyStatus.textContent = has
-    ? (aiVoiceToggle.value === "on" ? "AI 감정 목소리 ON" : "AI 대화 + 기본 TTS")
-    : "내장 시세표 모드 (무료)";
-}
-
-function setMood(mood) {
-  faceWrap.classList.remove("mood-idle", "mood-happy", "mood-think", "mood-wow", "mood-wink");
-  faceWrap.classList.add("mood-" + (MOOD_LABEL[mood] ? mood : "idle"));
-  moodPill.textContent = MOOD_LABEL[mood] || MOOD_LABEL.idle;
-}
-
-function norm(s) {
-  return s.toLowerCase()
-    .replace(/\s+/g, "")
-    .replace(/울트라/g, "ultra")
-    .replace(/프로맥스/g, "promax")
-    .replace(/프로/g, "pro")
-    .replace(/플러스/g, "+")
-    .replace(/에스/g, "s")
-    .replace(/아이폰십팔/g, "아이폰18")
-    .replace(/에스이십육/g, "s26");
-}
-
-function pcmToWavBlob(base64Pcm, sampleRate = 24000) {
-  const bin = atob(base64Pcm);
-  const bytes = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-  const buf = new ArrayBuffer(44 + bytes.length);
-  const view = new DataView(buf);
-  const writeStr = (off, str) => { for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i)); };
-  writeStr(0, "RIFF");
-  view.setUint32(4, 36 + bytes.length, true);
-  writeStr(8, "WAVE");
-  writeStr(12, "fmt ");
-  view.setUint32(16, 16, true);
-  view.setUint16(20, 1, true);
-  view.setUint16(22, 1, true);
-  view.setUint32(24, sampleRate, true);
-  view.setUint32(28, sampleRate * 2, true);
-  view.setUint16(32, 2, true);
-  view.setUint16(34, 16, true);
-  writeStr(36, "data");
-  view.setUint32(40, bytes.length, true);
-  new Uint8Array(buf, 44).set(bytes);
-  return new Blob([buf], { type: "audio/wav" });
-}
-
-function stopAudio() {
-  if (currentAudio) {
-    try { currentAudio.pause(); } catch (_) {}
-    currentAudio = null;
+// ---------- 시세표 (선택: 구글 시트 CSV) ----------
+function parseCSV(t) {
+  const rows = []; let r = [], f = "", q = false;
+  for (let i = 0; i < t.length; i++) {
+    const ch = t[i];
+    if (q) { if (ch === '"') { if (t[i+1] === '"') { f += '"'; i++; } else q = false; } else f += ch; }
+    else if (ch === '"') q = true;
+    else if (ch === ",") { r.push(f); f = ""; }
+    else if (ch === "\n") { r.push(f); rows.push(r); r = []; f = ""; }
+    else if (ch !== "\r") f += ch;
   }
-  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-  faceWrap.classList.remove("talking");
+  if (f || r.length) { r.push(f); rows.push(r); }
+  return rows;
 }
-
-async function speakGeminiTTS(text, mood) {
-  const key = localStorage.getItem("ddonggap_gemini_key") || "";
-  if (!key || aiVoiceToggle.value !== "on") return false;
-  const moodHint = {
-    happy: "밝고 신난 목소리로, 웃음이 살짝 묻어나게",
-    wow: "오~ 하고 반짝 놀라며 반갑게",
-    wink: "살짝 능청스럽고 친근하게",
-    think: "차분하고 다정하게 설명하듯이",
-    idle: "친근하고 따뜻하게"
-  }[mood] || "친근하고 밝게";
-
-  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(key)}`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      contents: [{ parts: [{ text: `${moodHint} 말해 주세요: ${text}` }] }],
-      generationConfig: {
-        responseModalities: ["AUDIO"],
-        speechConfig: {
-          voiceConfig: { prebuiltVoiceConfig: { voiceName: voiceNameSel.value || "Kore" } }
-        }
-      }
-    })
-  });
-  if (!res.ok) return false;
-  const data = await res.json();
-  const inline = data?.candidates?.[0]?.content?.parts?.[0]?.inlineData;
-  if (!inline?.data) return false;
-
-  const wav = pcmToWavBlob(inline.data, 24000);
-  const url = URL.createObjectURL(wav);
-  currentAudio = new Audio(url);
-  currentAudio.onplay = () => faceWrap.classList.add("talking");
-  currentAudio.onended = () => {
-    faceWrap.classList.remove("talking");
-    URL.revokeObjectURL(url);
-    currentAudio = null;
-    if (loopMode && !isListening) setTimeout(startListening, 350);
-  };
-  currentAudio.onerror = () => {
-    faceWrap.classList.remove("talking");
-    URL.revokeObjectURL(url);
-  };
-  await currentAudio.play();
-  return true;
-}
-
-async function speak(text, mood = "happy") {
-  bubble.textContent = text;
-  setMood(mood);
-  stopAudio();
-
-  if (!soundOn) {
-    faceWrap.classList.add("talking");
-    clearTimeout(fallbackTalkTimer);
-    fallbackTalkTimer = setTimeout(() => faceWrap.classList.remove("talking"), 1600);
-    return;
-  }
-
+async function refreshSheet() {
+  const url = LS("csv_url"); if (!url) return;
   try {
-    const ok = await speakGeminiTTS(text, mood);
-    if (ok) return;
-  } catch (_) {}
-
-  // Fallback to browser TTS
-  if (!("speechSynthesis" in window)) return;
-  const u = new SpeechSynthesisUtterance(text.replace(/\n+/g, ". "));
-  u.lang = "ko-KR";
-  u.rate = 1.04;
-  u.pitch = mood === "wow" ? 1.2 : mood === "happy" ? 1.15 : 1.08;
-  u.onstart = () => faceWrap.classList.add("talking");
-  u.onend = () => {
-    faceWrap.classList.remove("talking");
-    if (loopMode && !isListening) setTimeout(startListening, 350);
-  };
-  u.onerror = () => faceWrap.classList.remove("talking");
-  window.speechSynthesis.speak(u);
+    const rows = parseCSV(await (await fetch(url, { cache: "no-store" })).text());
+    const h = rows.shift().map(s => s.trim());
+    const items = rows.filter(r => r.length >= h.length).map(r => Object.fromEntries(h.map((k, i) => [k, r[i].trim()])))
+      .filter(o => o.c && o.m && o.move && o.change);
+    if (items.length) ITEMS = items;
+  } catch (e) { console.warn("시트 갱신 실패, 기존 표 유지", e); }
 }
 
-function findMatches(raw, carrierFilter) {
-  const nq = norm(raw);
-  const pool = ITEMS.filter(it => carrierFilter === "ALL" || it.c === carrierFilter);
-  const checks = [
-    ["s26ultra", /s\s*26\s*(ultra|울트라)|26\s*울트라/i],
-    ["s26+", /s\s*26\s*(\+|플러스)/i],
-    ["s26", /s\s*26/i],
-    ["폴드8ultra", /(폴드|fold)\s*8\s*(ultra|울트라)/i],
-    ["폴드8", /(폴드|fold)\s*8/i],
-    ["플립8", /(플립|flip)\s*8/i],
-    ["아이폰18promax", /(아이폰|iphone)\s*18\s*(pro\s*max|프로\s*맥스|프맥)/i],
-    ["아이폰18pro", /(아이폰|iphone)\s*18\s*(pro|프로)/i],
-    ["아이폰18", /(아이폰|iphone)\s*18/i],
-    ["버디5", /버디\s*5|효도|입문/i],
-    ["a17", /a\s*17|에이\s*17/i],
-  ];
-  for (const [key, rx] of checks) {
-    if (rx.test(raw) || rx.test(nq)) {
-      if (key === "버디5") return { hits: pool.filter(it => it.m.includes("버디5") || it.m.includes("A17")), label: "효도·입문폰" };
-      if (key === "s26") return { hits: pool.filter(it => it.m.includes("S26 256G")), label: "갤럭시 S26" };
-      if (key === "s26+") return { hits: pool.filter(it => it.m.includes("S26+")), label: "갤럭시 S26+" };
-      if (key === "s26ultra") return { hits: pool.filter(it => it.m.includes("S26 Ultra")), label: "갤럭시 S26 Ultra" };
-      if (key === "폴드8ultra") return { hits: pool.filter(it => it.m.includes("폴드8 Ultra")), label: "Z 폴드8 Ultra" };
-      if (key === "폴드8") return { hits: pool.filter(it => it.m.includes("폴드8 256G")), label: "Z 폴드8" };
-      if (key === "플립8") return { hits: pool.filter(it => it.m.includes("플립8")), label: "Z 플립8" };
-      if (key === "아이폰18promax") return { hits: pool.filter(it => it.m.includes("18 Pro Max")), label: "아이폰 18 Pro Max" };
-      if (key === "아이폰18pro") return { hits: pool.filter(it => it.m.includes("18 Pro 256G")), label: "아이폰 18 Pro" };
-      if (key === "아이폰18") return { hits: pool.filter(it => it.m.includes("아이폰 18")), label: "아이폰 18" };
-      if (key === "a17") return { hits: pool.filter(it => it.m.includes("A17")), label: "갤럭시 A17" };
-    }
-  }
-  const stripped = norm(
-    raw.replace(/오늘|지금|혹시|여기|매장|기기변경|기변|번호이동|번이|skt|에스케이|kt|케이티|lg\s*u\+|lg|엘지|유플|얼마예요|얼마야|얼마|가격|시세|알려줘|보여줘|궁금해요|있어요|좀|어때요|추천|해줘/gi, "")
-  );
-  if (!stripped) return { hits: pool, label: carrierFilter === "ALL" ? "오늘 전체 기종" : carrierFilter };
-  return { hits: pool.filter(it => norm(it.c + " " + it.m + " " + it.plan).includes(stripped)), label: raw };
+// ---------- 시세 검색 + 카드 ----------
+const RULES = [
+  [/s\s*26\s*(ultra|울트라)|26\s*울트라/i, m => m.includes("S26 Ultra")],
+  [/s\s*26\s*(\+|플러스)/i, m => m.includes("S26+")],
+  [/s\s*26|에스\s*26/i, m => m.includes("S26 256G")],
+  [/(폴드|fold)\s*8\s*(ultra|울트라)/i, m => m.includes("폴드8 Ultra")],
+  [/(폴드|fold)\s*8/i, m => m.includes("폴드8 256G")],
+  [/(플립|flip)\s*8/i, m => m.includes("플립8")],
+  [/(아이폰|iphone)\s*18\s*(pro\s*max|프로\s*맥스|프맥)/i, m => m.includes("18 Pro Max")],
+  [/(아이폰|iphone)\s*18\s*(pro|프로)/i, m => m.includes("18 Pro 256G")],
+  [/(아이폰|iphone)\s*18/i, m => m.includes("아이폰 18")],
+  [/버디|효도|입문/i, m => m.includes("버디5") || m.includes("A17")],
+  [/a\s*17|에이\s*17/i, m => m.includes("A17")],
+];
+function search(query, carrier) {
+  const rule = RULES.find(([rx]) => rx.test(query));
+  const cf = /skt|에스케이/i.test(carrier || "") ? "SKT" : /^kt|케이티/i.test(carrier || "") ? "KT" : /lg|엘지|유플/i.test(carrier || "") ? "LG U+" : null;
+  const nq = query.toLowerCase().replace(/\s+/g, "");
+  return ITEMS.filter(it => (!cf || it.c === cf) &&
+    (rule ? rule[1](it.m) : it.m.toLowerCase().replace(/\s+/g, "").includes(nq)));
 }
-
-function render(forcedHits = null) {
-  let filtered;
-  if (forcedHits) {
-    filtered = forcedHits;
-  } else {
-    const q = norm(curQuery);
-    filtered = ITEMS.filter(it => {
-      if (curCarrier !== "ALL" && it.c !== curCarrier) return false;
-      if (!q) return true;
-      return norm(it.c + " " + it.m + " " + it.plan).includes(q);
-    });
-  }
-  if (filtered.length === 0) {
-    cardsEl.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:16px;color:#5a6a64;">표에 없는 기종이에요. 직원에게 말씀해 주세요!</div>`;
-    return;
-  }
-  cardsEl.innerHTML = filtered.map(it => {
-    const val = curType === "move" ? it.move : it.change;
-    const label = curType === "move" ? "번호이동" : "기기변경";
+let hideT;
+function showCards(rows, type) {
+  clearTimeout(hideT);
+  cardsEl.innerHTML = rows.slice(0, 8).map(it => {
     const bc = it.c === "LG U+" ? "LG" : it.c;
-    return `
-      <div class="pcard" data-idx="${ITEMS.indexOf(it)}">
-        <div class="pcard-top">
-          <span class="badge ${bc}">${it.c}</span>
-          <span class="plan-note">${label}</span>
-        </div>
-        <div class="model-name">${it.m}</div>
-        <div class="price-main">${val}</div>
-        <div class="plan-note">${it.plan}</div>
-      </div>`;
+    const val = type === "change" ? it.change : it.move;
+    const lab = type === "change" ? "기기변경" : "번호이동";
+    return `<div class="card"><span class="badge ${bc}">${esc(it.c)}</span> <span class="cs">${lab}</span>
+      <div class="cm">${esc(it.m)}</div><div class="cp">${esc(val)}</div>
+      <div class="cs">${esc(it.plan)}<br>미가입 시 추가: ${esc(it.extra || "-")}<br>매장 지원 반환 조건이 끝나는 날: ${esc(it.date || "-")}</div></div>`;
   }).join("");
+  cardsEl.classList.add("show");
+  hideT = setTimeout(() => cardsEl.classList.remove("show"), 14000);
 }
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
 
-function syncSeg() {
-  document.querySelectorAll("#carrierSeg button").forEach(b => b.classList.toggle("active", b.dataset.c === curCarrier));
-  document.querySelectorAll("#typeSeg button").forEach(b => b.classList.toggle("active", b.dataset.t === curType));
-}
-
-async function askGemini(question) {
-  const key = localStorage.getItem("ddonggap_gemini_key") || "";
-  if (!key) return null;
-
-  const sys = `너는 공주 휴대폰 매장 '폰값똥값' 카운터 마스코트 '똥값이'야.
-성격은 밝고 귀엽고 살짝 능청스러우면서 손님께 예의 바른 합니다·하세요체로 2~3문장 짧게 답해.
-반드시 첫 줄에 [HAPPY], [WOW], [WINK], [THINK] 중 현재 감정에 딱 맞는 태그 하나만 붙여 줘.
+// ---------- 프롬프트 / 도구 ----------
+function systemPrompt() {
+  return `너는 공주 휴대폰 매장 '폰값똥값' 카운터 마스코트 '똥값이'야. 손님과 음성으로 실시간 대화해.
+말투: 밝고 귀엽고 살짝 능청스럽고 친절한 합니다·하세요체. 1~2문장으로 짧고 자연스럽게.
+같은 기종의 통신사별 가격은 모델명을 반복하지 말고 "SKT 91만원, KT 71만원, LG U+ 72만원"처럼 사람처럼 짧게 말해.
+질문에 통신사나 유형(번호이동/기기변경)이 없으면 "지금 쓰시는 통신사 어디세요? 번호이동이랑 기기변경 중에 어떤 거 보시나요?" 한 마디로 자연스럽게 되물어.
+부가서비스·유지기간·두 기종 비교·통신사 비교도 아래 시세표로 자연스럽게 답해.
+가격이나 조건을 말할 때는 show_prices 도구를 호출해 화면 카드도 띄워. 감정이 바뀔 때 set_mood 도구로 표정을 바꿔(happy, wow, wink, think, idle).
 절대 쓰면 안 되는 말: 현금, 공짜, 무료(가격 뜻), 최저, 최고, 최대, 1등, 제일, 가장 싸다, 무조건, 기기값 할인, 경쟁 매장 이름, 해지 가능일.
 유지기간 날짜는 "매장 지원 반환 조건이 끝나는 날"이라고만 말해.
-이름·전화번호·생년월일·신분증 정보는 절대 묻지 마.
-오늘 시세 기준(2026-12-26 12:00, 오후 6시까지 방문·상담 시작, 오후 7시 개통분까지, 24개월 약정·할부수수료 연 5.9%·유심 8,800원 별도, 공주페이/매장카드단말기 불가):
-${JSON.stringify(ITEMS)}
-표에 없는 기종이면 금액을 추측하지 말고 "확인 후 바로 알려 드리겠습니다"라고 답해.`;
-
-  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(key)}`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      system_instruction: { parts: [{ text: sys }] },
-      contents: [{ role: "user", parts: [{ text: question }] }]
-    })
-  });
-  if (!res.ok) return null;
-  const data = await res.json();
-  const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-  if (!raw) return null;
-  const m = raw.match(/^\[(HAPPY|WOW|WINK|THINK)\]\s*/i);
-  const mood = m ? m[1].toLowerCase() : "happy";
-  const text = raw.replace(/^\[(HAPPY|WOW|WINK|THINK)\]\s*/i, "").trim();
-  return { mood, text };
+손님 이름·전화번호·생년월일·신분증 정보는 절대 묻지 말고, 말하려 하면 말리고 저장하지 마.
+기준: 2026-12-26 12:00, 오후 6시까지 방문·상담 시작, 오후 7시 개통분까지, 24개월 약정, 할부수수료 연 5.9%, 유심 8,800원 별도, 기기값은 할부 또는 통신사 일시불(공주페이·매장 카드단말기 불가). 가입제한은 개통 전 본인이 직접 해지.
+표에 없는 기종이면 금액을 추측하지 말고 "확인 후 바로 알려 드리겠습니다"라고 해.
+오늘 시세표(JSON, move=번호이동, change=기기변경):
+${JSON.stringify(ITEMS)}`;
+}
+const TOOLS = [{ functionDeclarations: [
+  { name: "show_prices", description: "손님이 가격·조건을 물을 때 화면에 시세 카드를 띄우고 해당 행을 돌려준다.",
+    parameters: { type: "OBJECT", properties: {
+      query: { type: "STRING", description: "기종, 예: 갤럭시 S26, 아이폰 18 Pro" },
+      carrier: { type: "STRING", description: "SKT, KT, LG U+ 중 하나. 모르면 비움" },
+      type: { type: "STRING", description: "move(번호이동) 또는 change(기기변경)" } }, required: ["query"] } },
+  { name: "set_mood", description: "얼굴 표정 변경",
+    parameters: { type: "OBJECT", properties: { mood: { type: "STRING", description: "happy, wow, wink, think, idle" } }, required: ["mood"] } }
+]}];
+function runTool(c) {
+  if (c.name === "set_mood") { setMood(c.args?.mood); return { ok: true }; }
+  if (c.name === "show_prices") {
+    const rows = search(c.args?.query || "", c.args?.carrier);
+    const type = c.args?.type === "change" ? "change" : "move";
+    if (rows.length) showCards(rows, type);
+    return { rows: rows.map(({ c, m, plan, move, change, extra, date }) => ({ c, m, plan, move, change, extra, date })) };
+  }
+  return { error: "unknown tool" };
 }
 
-async function handleQuery(raw) {
-  const q = raw.trim();
-  if (!q) return;
-  heardLine.textContent = `손님: "${q}"`;
-  setMood("think");
+// ---------- 오디오 (마이크 → PCM16k, 재생 PCM24k) ----------
+let ws, ac, micStream, micNode, outAnalyser, nextT = 0, playing = [], active = false, retries = 0, wake = null, rafId, sheetTimer;
+const WORKLET = `class P extends AudioWorkletProcessor{constructor(){super();this.b=[];this.n=0;this.r=sampleRate/16000;this.p=0}
+process(i){const x=i[0][0];if(!x)return true;for(let k=0;k<x.length;k++){this.p+=1;if(this.p>=this.r){this.p-=this.r;this.b.push(Math.max(-1,Math.min(1,x[k])))}}
+if(this.b.length>=1600){const o=new Int16Array(this.b.length);for(let k=0;k<o.length;k++)o[k]=this.b[k]*32767;this.port.postMessage(o.buffer,[o.buffer]);this.b=[]}return true}}
+registerProcessor("pcm16",P)`;
+const b64 = buf => { let s = "", u = new Uint8Array(buf); for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
+const unb64 = s => { const bin = atob(s), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer; };
 
-  if (q.includes("서류") || q.includes("신분증") || q.includes("결제") || q.includes("공주페이") || q.includes("카드")) {
-    speak("앗, 잘 물어보셨어요! 기기값은 할부나 통신사 일시불로 결제하시고, 공주페이·매장 카드단말기는 사용이 어려워요. 본인 신분증만 꼭 챙겨 주세요!", "wink");
-    return;
-  }
-  if (q.includes("가입제한") || q.includes("엠세이퍼") || q.includes("명의도용")) {
-    speak("요거 은근 많이 놓치시거든요! 가입제한이 켜져 있으면 개통 전에 직접 해지하셔야 해요. 엠세이퍼·PASS·카카오뱅크 앱에서 오전 9시~오후 10시 가능해요!", "wow");
-    return;
-  }
-  if (q.includes("영업") || q.includes("시간") || q.includes("휴무")) {
-    speak("오늘은 오후 6시까지 방문·상담 시작해 주시고, 개통은 오후 7시 개통분까지 진행돼요. 편하실 때 들러 주세요!", "happy");
-    return;
-  }
+function playPcm(b64s) {
+  const i16 = new Int16Array(unb64(b64s)), f = new Float32Array(i16.length);
+  for (let i = 0; i < i16.length; i++) f[i] = i16[i] / 32768;
+  const buf = ac.createBuffer(1, f.length, 24000); buf.copyToChannel(f, 0);
+  const s = ac.createBufferSource(); s.buffer = buf; s.connect(outAnalyser);
+  nextT = Math.max(nextT, ac.currentTime + 0.05); s.start(nextT); nextT += buf.duration;
+  playing.push(s); s.onended = () => { playing = playing.filter(x => x !== s); };
+}
+function stopPlayback() { playing.forEach(s => { try { s.stop(); } catch (_) {} }); playing = []; nextT = 0; }
 
-  if (q.includes("기기변경") || q.includes("기변")) curType = "change";
-  if (q.includes("번호이동") || q.includes("번이")) curType = "move";
-  if (/skt|에스케이/i.test(q)) curCarrier = "SKT";
-  else if (/kt|케이티/i.test(q)) curCarrier = "KT";
-  else if (/lg|엘지|유플/i.test(q)) curCarrier = "LG U+";
-  else curCarrier = "ALL";
-  syncSeg();
-
-  const matched = findMatches(q, curCarrier);
-  const hits = matched.hits;
-  curQuery = matched.label === "오늘 전체 기종" ? "" : matched.label;
-  render(hits);
-
-  if (localStorage.getItem("ddonggap_gemini_key")) {
-    bubble.textContent = "잠깐만요~ 시세표 딱 펼쳐 볼게요!";
-    try {
-      const ai = await askGemini(q);
-      if (ai && ai.text) {
-        speak(ai.text, ai.mood);
-        return;
-      }
-    } catch (_) {}
-  }
-
-  if (hits.length === 0) {
-    speak(`어라, "${q}"는 오늘 시세표에 안 보이네요! 직원분께 말씀해 주시면 바로 확인해서 알려 드릴게요.`, "think");
-  } else if (hits.length === 1) {
-    const it = hits[0];
-    const label = curType === "move" ? "번호이동" : "기기변경";
-    const val = curType === "move" ? it.move : it.change;
-    speak(`오, ${it.c} ${it.m} 잘 보셨어요! ${label} 기준 ${val}이고요, ${it.plan} 조건이에요. 자세한 건 직원분과 함께 확인해요!`, "wow");
-  } else {
-    const label = curType === "move" ? "번호이동" : "기기변경";
-    const top = hits.slice(0, 3).map(it => `${it.c} ${it.m} ${curType === "move" ? it.move : it.change}`).join(", ");
-    speak(`오~ ${matched.label} 궁금하시죠? ${label} 기준으로 ${top} 준비돼 있어요! 아래 카드 누르시면 더 자세히 알려 드릴게요.`, "happy");
-  }
+function mouthLoop() {
+  const d = new Uint8Array(outAnalyser.fftSize);
+  (function tick() {
+    outAnalyser.getByteTimeDomainData(d);
+    let sum = 0; for (let i = 0; i < d.length; i++) { const v = (d[i] - 128) / 128; sum += v * v; }
+    const vol = Math.min(1, Math.sqrt(sum / d.length) * 5), talking = playing.length > 0 && vol > 0.02;
+    face.classList.toggle("talking", talking);
+    mouth.style.transform = `scaleY(${0.35 + vol * 1.3}) scaleX(${0.9 + vol * 0.25})`;
+    rafId = requestAnimationFrame(tick);
+  })();
 }
 
-function setListeningUI(on) {
-  isListening = on;
-  faceWrap.classList.toggle("listening", on);
-  liveDot.classList.toggle("listening", on);
-  micBtn.classList.toggle("listening", on);
-  micBtn.textContent = on ? "듣고 있어요… (눌러서 중지)" : "🎤 말 걸기";
-}
+async function acquireWake() { try { wake = await navigator.wakeLock?.request("screen"); } catch (_) {} }
+document.addEventListener("visibilitychange", () => { if (active && document.visibilityState === "visible") acquireWake(); });
 
-function startListening() {
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) {
-    speak("이 브라우저에서는 음성 인식이 지원되지 않아요. 공기계 크롬으로 열어 주세요.", "think");
-    return;
-  }
-  stopAudio();
-  if (recognition) { try { recognition.abort(); } catch (_) {} }
-  recognition = new SR();
-  recognition.lang = "ko-KR";
-  recognition.interimResults = true;
-  recognition.maxAlternatives = 1;
-
-  let finalTranscript = "";
-  recognition.onstart = () => { setListeningUI(true); setMood("wow"); };
-  recognition.onresult = (e) => {
-    let interim = "";
-    for (let i = e.resultIndex; i < e.results.length; i++) {
-      const t = e.results[i][0].transcript;
-      if (e.results[i].isFinal) finalTranscript += t;
-      else interim += t;
+// ---------- 세션 ----------
+async function start() {
+  const key = LS("gemini_key");
+  if (!key) { $("panel").classList.add("open"); setStatus("먼저 설정에서 API 키를 넣어 주세요", "err"); return; }
+  setStatus("연결 중…", "busy"); goBtn.disabled = true;
+  try {
+    if (!ac) {
+      ac = new (window.AudioContext || window.webkitAudioContext)();
+      outAnalyser = ac.createAnalyser(); outAnalyser.fftSize = 1024; outAnalyser.connect(ac.destination);
+      await ac.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET], { type: "application/javascript" })));
+      mouthLoop();
     }
-    heardLine.textContent = `듣는 중: ${finalTranscript || interim}`;
-  };
-  recognition.onerror = (e) => {
-    setListeningUI(false);
-    if (e.error === "not-allowed") {
-      speak("마이크 권한을 허용해 주세요! HTTPS 주소인지도 확인해 주세요.", "think");
+    await ac.resume();
+    micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+    micNode = new AudioWorkletNode(ac, "pcm16");
+    ac.createMediaStreamSource(micStream).connect(micNode);
+    micNode.port.onmessage = e => {
+      if (ws?.readyState === 1 && ready) ws.send(JSON.stringify({ realtimeInput: { audio: { data: b64(e.data), mimeType: "audio/pcm;rate=16000" } } }));
+    };
+  } catch (e) {
+    goBtn.disabled = false;
+    setStatus(e.name === "NotAllowedError" ? "마이크 권한을 허용해 주세요 (HTTPS 필요)" : "오디오 시작 실패: " + e.message, "err");
+    return;
+  }
+  active = true; retries = 0; goBtn.disabled = false; goBtn.textContent = "대화 종료"; goBtn.classList.add("live");
+  acquireWake(); await refreshSheet(); sheetTimer = setInterval(refreshSheet, 600000);
+  connect(true);
+}
+let ready = false;
+function connect(greet) {
+  ready = false;
+  const model = (LS("live_model") || "gemini-live-1").replace(/^models\//, "");
+  ws = new WebSocket("wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=" + encodeURIComponent(LS("gemini_key")));
+  ws.onopen = () => ws.send(JSON.stringify({ setup: {
+    model: "models/" + model,
+    generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: LS("voice_name") || "Kore" } } } },
+    systemInstruction: { parts: [{ text: systemPrompt() }] },
+    tools: TOOLS
+  }}));
+  ws.onmessage = async ev => {
+    const m = JSON.parse(typeof ev.data === "string" ? ev.data : await ev.data.text());
+    if (m.setupComplete) {
+      ready = true; retries = 0; setStatus("듣고 있어요", "on"); face.classList.add("listening"); setMood("idle");
+      if (greet) ws.send(JSON.stringify({ realtimeInput: { text: "손님이 매장에 오셨어요. 짧게 반갑게 인사해 주세요." } }));
+    }
+    const sc = m.serverContent;
+    if (sc) {
+      if (sc.interrupted) stopPlayback();
+      for (const p of sc.modelTurn?.parts || []) if (p.inlineData?.data) playPcm(p.inlineData.data);
+    }
+    if (m.toolCall) {
+      const responses = m.toolCall.functionCalls.map(c => ({ id: c.id, name: c.name, response: { output: runTool(c) } }));
+      ws.send(JSON.stringify({ toolResponse: { functionResponses: responses } }));
     }
   };
-  recognition.onend = () => {
-    setListeningUI(false);
-    if (finalTranscript.trim()) handleQuery(finalTranscript.trim());
+  ws.onerror = () => {};
+  ws.onclose = ev => {
+    ready = false; face.classList.remove("listening");
+    if (!active) return;
+    if (ev.code === 1000 || retries >= 3 || ev.code === 1007 || ev.code === 1008) {
+      setStatus(`연결 끊김 (${ev.code}) ${ev.reason || ""}`.slice(0, 120), "err"); stop(true); return;
+    }
+    retries++; setStatus("다시 연결 중…", "busy"); setTimeout(() => active && connect(false), 1000 * retries);
   };
-  recognition.start();
 }
-
-micBtn.addEventListener("click", () => {
-  if (isListening) { if (recognition) recognition.stop(); }
-  else startListening();
-});
-
-stopBtn.addEventListener("click", () => {
-  loopMode = false;
-  loopBtn.classList.remove("active");
-  loopBtn.textContent = "연속듣기 OFF";
-  if (recognition) { try { recognition.abort(); } catch (_) {} }
-  stopAudio();
-  setListeningUI(false);
-  setMood("idle");
-});
-
-loopBtn.addEventListener("click", () => {
-  loopMode = !loopMode;
-  loopBtn.classList.toggle("active", loopMode);
-  loopBtn.textContent = loopMode ? "연속듣기 ON" : "연속듣기 OFF";
-  if (loopMode && !isListening) startListening();
-});
-
-voiceBtn.addEventListener("click", () => {
-  soundOn = !soundOn;
-  voiceBtn.textContent = soundOn ? "소리 ON" : "소리 OFF";
-  voiceBtn.classList.toggle("active", soundOn);
-  if (!soundOn) stopAudio();
-});
-
-cfgBtn.addEventListener("click", () => settingsPanel.classList.toggle("open"));
-document.getElementById("saveKeyBtn").addEventListener("click", () => {
-  localStorage.setItem("ddonggap_gemini_key", apiKeyInput.value.trim());
-  localStorage.setItem("ddonggap_voice_name", voiceNameSel.value);
-  localStorage.setItem("ddonggap_ai_voice", aiVoiceToggle.value);
-  updateKeyStatus();
-  speak("오~ 설정 저장 완료예요! 이제 감정 듬뿍 담아서 대답해 드릴게요!", "wink");
-});
-document.getElementById("clearKeyBtn").addEventListener("click", () => {
-  localStorage.removeItem("ddonggap_gemini_key");
-  apiKeyInput.value = "";
-  updateKeyStatus();
-  speak("키를 지웠어요. 기본 시세표 모드로 동작해요.", "idle");
-});
-
-faceWrap.addEventListener("click", () => {
-  const arr = [
-    ["윙크! 폰값똥값 똥값이예요. 오늘 어떤 폰 보고 계세요?", "wink"],
-    ["오, 저 부르셨어요? 갤럭시 S26이랑 아이폰 18 Pro 시세 바로 알려 드릴 수 있어요!", "wow"],
-    ["반가워요~ 궁금한 거 편하게 말 걸어 주세요!", "happy"]
-  ];
-  const [t, m] = arr[Math.floor(Math.random() * arr.length)];
-  speak(t, m);
-});
-
-document.querySelectorAll(".qbtn[data-q]").forEach(b => {
-  b.addEventListener("click", () => handleQuery(b.dataset.q));
-});
-
-askForm.addEventListener("submit", e => {
-  e.preventDefault();
-  handleQuery(askInput.value);
-});
-
-document.querySelectorAll("#carrierSeg button").forEach(b => {
-  b.addEventListener("click", () => {
-    curCarrier = b.dataset.c;
-    if (curCarrier === "ALL") curQuery = "";
-    syncSeg();
-    render();
-  });
-});
-
-document.querySelectorAll("#typeSeg button").forEach(b => {
-  b.addEventListener("click", () => {
-    curType = b.dataset.t;
-    syncSeg();
-    render();
-  });
-});
-
-cardsEl.addEventListener("click", e => {
-  const card = e.target.closest(".pcard");
-  if (!card) return;
-  const it = ITEMS[Number(card.dataset.idx)];
-  const label = curType === "move" ? "번호이동" : "기기변경";
-  const val = curType === "move" ? it.move : it.change;
-  speak(`${it.c} ${it.m} ${label} 기준 ${val}이에요! ${it.plan} 조건이고, 미가입 시 추가 금액은 ${it.extra}예요. ${it.date}.`, "wink");
-});
-
-render();
+function stop(keepMsg) {
+  active = false; ready = false; clearInterval(sheetTimer);
+  try { ws?.close(); } catch (_) {}
+  micStream?.getTracks().forEach(t => t.stop()); try { micNode?.disconnect(); } catch (_) {}
+  stopPlayback(); wake?.release?.().catch?.(() => {}); wake = null;
+  face.classList.remove("listening"); setMood("idle");
+  goBtn.textContent = "대화 시작"; goBtn.classList.remove("live");
+  if (!keepMsg) setStatus("대기 중", "");
+}
+goBtn.onclick = () => active ? stop() : start();
 </script>
 </body>
 </html>
