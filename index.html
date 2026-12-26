@@ -120,7 +120,8 @@ let ITEMS = [{"c":"SKT","m":"갤럭시 S26 256G","plan":"베스트 109(넷플릭
 const BUILTIN = ITEMS.slice();
 const $ = id => document.getElementById(id);
 const face = $("face"), cardsEl = $("cards"), dot = $("dot"), statusEl = $("status"), goBtn = $("go"), mouth = $("mouth");
-const LS = k => localStorage.getItem("ddonggap_" + k) || "";
+const DEFAULTS = { sheet_id: "18PTWfJshKV3BiLFclt0lv9XGSmZ3rVSKH9lJ1vTnyaQ" };
+const LS = k => localStorage.getItem("ddonggap_" + k) || DEFAULTS[k] || "";
 
 // ---------- 설정 ----------
 $("kKey").value = LS("gemini_key"); $("kModel").value = LS("live_model") || "gemini-live-1";
