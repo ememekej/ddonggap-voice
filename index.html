@@ -53,12 +53,15 @@ body{background:radial-gradient(ellipse at 50% 38%,var(--bg2),var(--bg) 70%);dis
 #box button{border:0;border-radius:10px;padding:11px;font-weight:800;font-size:14px;background:#0f5143;color:var(--accent)}
 #box button.sub{background:#e9e4d3;color:#17231f}
 .hint{color:#5a6a64;font-size:11.5px;line-height:1.45}
+#asof{position:fixed;top:calc(50px + env(safe-area-inset-top));left:0;right:0;text-align:center;font-size:11px;opacity:.6}#asof.old{color:#ff8b8b;opacity:1}
+.card.foot{background:#e9e4d3;font-size:11.5px;line-height:1.5;word-break:break-all;max-width:300px}.card.foot a{color:#0f5143}
 #privacy{position:fixed;top:calc(8px + env(safe-area-inset-top));left:0;right:0;text-align:center;font-size:10.5px;opacity:.45;padding:0 14px}
 </style>
 </head>
 <body>
 <div id="privacy">이름·전화번호·생년월일·신분증 정보는 말씀하지 마세요. 이 화면은 저장하지 않아요. (무료 티어는 대화가 모델 개선에 쓰일 수 있어요)</div>
 
+<div id="asof"></div>
 <div id="face" class="idle">
 <svg viewBox="0 0 240 192">
  <rect id="ring" x="26" y="64" width="188" height="114" rx="44" fill="none" stroke="#ff7b7b" stroke-width="6"/>
@@ -139,7 +142,9 @@ function setMood(m) { face.classList.remove("idle","happy","think","wow","wink")
 // ---------- 시세표: 구글 시트(로그인 방식, 링크 공개 아님) ----------
 const SHEETS_API = "https://sheets.googleapis.com/v4/spreadsheets/";
 const BUILTIN_DATE = "2026-12-26";
-let dataDate = BUILTIN_DATE, sheetText = "", fullLoaded = false, tokenClient = null, token = "", tokenExp = 0, tokenWait = null;
+// 시트가 없을 때만 쓰는 기본값. 시트 연결 시 앱_매장정보의 "사전승낙서 3줄" 행으로 대체됨(금액 글 맨 끝 표시 규정).
+const FOOTER_DEFAULT = "✅ 사전승낙서(공주 폰값똥값)\nhttps://ictmarket.or.kr:8443/precon/pop_CertIcon.do?PRECON_REQ_ID=PRE0000204007&YN=1\n👤 대표 김종훈 · ☎ 010-8281-0580";
+let guideMap = {}, footerText = FOOTER_DEFAULT, dataDate = BUILTIN_DATE, sheetText = "", fullLoaded = false, tokenClient = null, token = "", tokenExp = 0, tokenWait = null;
 const today = () => new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Seoul" }).format(new Date());
 const sheetConfigured = () => LS("client_id") && LS("sheet_id");
 const stale = () => dataDate !== today();
@@ -180,14 +185,19 @@ function groupRows(rows) {
   return [...g.values()].map(it => ({ move: "-", change: "-", ...it }));
 }
 async function refreshSheet() {
-  if (!sheetConfigured()) { ITEMS = BUILTIN; dataDate = BUILTIN_DATE; sheetText = ""; return; }
+  if (!sheetConfigured()) { ITEMS = BUILTIN; dataDate = BUILTIN_DATE; sheetText = ""; footerText = FOOTER_DEFAULT; guideMap = {}; showAsof(); return; }
   try {
     const names = ["앱_안내", "앱_규칙", "앱_질문답", "앱_매장정보", "앱_상담순서", "앱_부가보험", "앱_금액"];
     const v = await sheetGet(names);
     const guide = objs(v[0]), d = guide.find(r => r["항목"] === "기준일");
     dataDate = d ? d["내용"] : "";
-    sheetText = names.slice(0, 6).map((n, i) => `[${n}]\n` + v[i].map(r => r.join(" | ")).join("\n")).join("\n\n");
-    ITEMS = groupRows(objs(v[6])); fullLoaded = false;
+    guideMap = Object.fromEntries(guide.map(r => [r["항목"], r["내용"]]));
+    const shop = objs(v[3]).find(r => (r["항목"] || "").startsWith("사전승낙서 3줄"));
+    footerText = shop ? shop["내용"] : FOOTER_DEFAULT;
+    // '손님공개' 칸이 있는 탭은 '가능'인 줄만 AI에 넣는다
+    const pub = rows => { const i = (rows[0] || []).indexOf("손님공개"); return i < 0 ? rows : rows.filter((r, k) => k === 0 || r[i] === "가능"); };
+    sheetText = names.slice(0, 6).map((n, i) => `[${n}]\n` + pub(v[i]).map(r => r.join(" | ")).join("\n")).join("\n\n");
+    ITEMS = groupRows(objs(v[6])); fullLoaded = false; showAsof();
   } catch (e) { console.warn("시트 갱신 실패, 기존 자료 유지", e); setStatus("시트 갱신 실패: " + e.message, "err"); }
 }
 async function loadFull() {
@@ -212,16 +222,18 @@ function showCards(rows, type) {
   pinned = false; lastBusy = performance.now();
   cardsEl.innerHTML = rows.slice(0, 8).map(it => {
     const bc = it.c === "LG U+" ? "LG" : it.c, ch = type === "change";
-    const val = ch ? it.change : it.move, sel = ch ? it.changeSel : it.moveSel, no = ch ? it.changeNo : it.moveNo, chk = ch ? it.check_change : it.check_move, lab = ch ? "기기변경" : "번호이동";
+    const val = ch ? it.change : it.move, sel = ch ? it.changeSel : it.moveSel, no = ch ? it.changeNo : it.moveNo, chk0 = ch ? it.check_change : it.check_move, chk = chk0 && (guideMap[chk0] || chk0), lab = ch ? "기기변경" : "번호이동";
     return `<div class="card" data-t="${esc(it.c + " " + it.m + " " + lab)}"><span class="badge ${bc}">${esc(it.c)}</span> <span class="cs">${lab}</span>
       <div class="cm">${esc(it.m)}</div><div class="cp">${esc(val)}</div>
       <div class="cs">${esc(it.plan)}${sel ? "<br>선택약정 " + esc(sel) : ""}${no ? "<br>부가 안 하시면 " + esc(no) : ""}${chk ? "<br>먼저 확인: " + esc(chk) : ""}${it.status ? "<br>" + esc(it.status) : ""}<br>기준일 ${esc(dataDate)}</div></div>`;
-  }).join("");
+  }).join("") + `<div class="card foot">${linkify(footerText)}</div>`;
   cardsEl.classList.add("show");
 }
+const linkify = t => esc(t).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>').replace(/\n/g, "<br>");
+function showAsof() { const e = $("asof"); e.textContent = "기준일 " + (dataDate || "없음") + (stale() ? " · 오늘 금액 아직 없음" : ""); e.classList.toggle("old", stale()); }
 // 카드는 AI가 말하는 동안 유지, 말이 끝난 뒤 8초 후 내려감. 카드를 누르면 고정.
 cardsEl.addEventListener("click", e => {
-  const c = e.target.closest(".card"); if (!c) return;
+  const c = e.target.closest(".card"); if (!c || c.classList.contains("foot")) return;
   pinned = true; cardsEl.classList.add("show");
   if (ws?.readyState === 1 && ready) ws.send(JSON.stringify({ realtimeInput: { text: `손님이 화면의 카드(${c.dataset.t})를 눌렀어요. 이 조건을 짧게 설명해 주세요.` } }));
 });
@@ -240,6 +252,7 @@ function systemPrompt() {
 가격이나 조건을 말할 때는 show_prices 도구를 호출해 화면 카드도 띄워. 시세표에 없는 기종은 show_prices로 한 번 더 찾아보고, 그래도 없으면 금액을 추측하지 말고 "확인 후 바로 알려 드리겠습니다"라고 해. 감정이 바뀔 때 set_mood 도구로 표정을 바꿔(happy, wow, wink, think, idle).
 절대 쓰면 안 되는 말: 현금, 공짜, 0원, 무료(가격 뜻), 최저, 최고, 최대, 1등, 제일, 가장 싸다, 무조건, 기기값 할인, 경쟁 매장 이름, 해지 가능일. 나이에 따라 금액을 다르게 말하지 마.
 유지기간 날짜는 "매장 지원 반환 조건이 끝나는 날"이라고만 말해.
+금액 규칙: 시트에 적힌 금액 문구만 그대로 말하고 숫자를 바꾸거나 다시 계산하지 마. 표보다 더 빼 주겠다는 약속은 절대 하지 말고 "그건 사장님께 여쭤봐야 해요"라고 해. 기기값은 부가·보험(KT는 OTT 구독, LG U+는 인터넷 결합 포함)을 넣은 금액이고, 부가를 빼면 앱_부가보험에 적힌 금액이 더해진다고 항목별로 말해. 빈칸은 모르는 값이지 0이 아니야. 공통지원금 금액과 선택약정 금액을 섞지 마. check_*에 이름이 있으면 앱_안내의 같은 이름 줄을 읽고 손님께 먼저 여쭤. 상태가 재고 확인이면 재고를 본 뒤에 말한다고 하고 직원에게 확인하게 해. 다른 매장 시세나 단가표를 보고 직접 계산하지 마.
 손님 이름·전화번호·생년월일·신분증 정보는 절대 묻지 말고, 말하려 하면 말리고 저장하지 마. 기기값은 할부 또는 통신사 일시불이고 공주페이·매장 카드단말기는 안 돼.
 ${priceBlock}
 ${sheetText ? "\n매장 자료(시트 '앱_' 탭 내용. 아래 규칙은 위 말투보다 금액·조건에 관해서는 우선해):\n" + sheetText : ""}`;
@@ -376,6 +389,7 @@ function stop(keepMsg) {
   goBtn.textContent = "대화 시작"; goBtn.classList.remove("live");
   if (!keepMsg) setStatus("대기 중", "");
 }
+showAsof();
 goBtn.onclick = () => active ? stop() : start();
 </script>
 </body>
