@@ -179,20 +179,26 @@ function search(query, carrier) {
   return ITEMS.filter(it => (!cf || it.c === cf) &&
     (rule ? rule[1](it.m) : it.m.toLowerCase().replace(/\s+/g, "").includes(nq)));
 }
-let hideT;
+let pinned = false, lastBusy = 0;
 function showCards(rows, type) {
-  clearTimeout(hideT);
+  pinned = false; lastBusy = performance.now();
   cardsEl.innerHTML = rows.slice(0, 8).map(it => {
     const bc = it.c === "LG U+" ? "LG" : it.c;
     const val = type === "change" ? it.change : it.move;
     const lab = type === "change" ? "기기변경" : "번호이동";
-    return `<div class="card"><span class="badge ${bc}">${esc(it.c)}</span> <span class="cs">${lab}</span>
+    return `<div class="card" data-t="${esc(it.c + " " + it.m + " " + lab)}"><span class="badge ${bc}">${esc(it.c)}</span> <span class="cs">${lab}</span>
       <div class="cm">${esc(it.m)}</div><div class="cp">${esc(val)}</div>
       <div class="cs">${esc(it.plan)}<br>미가입 시 추가: ${esc(it.extra || "-")}<br>매장 지원 반환 조건이 끝나는 날: ${esc(it.date || "-")}</div></div>`;
   }).join("");
   cardsEl.classList.add("show");
-  hideT = setTimeout(() => cardsEl.classList.remove("show"), 14000);
 }
+// 카드는 AI가 말하는 동안 유지, 말이 끝난 뒤 8초 후 내려감. 카드를 누르면 고정.
+cardsEl.addEventListener("click", e => {
+  const c = e.target.closest(".card"); if (!c) return;
+  pinned = true; cardsEl.classList.add("show");
+  if (ws?.readyState === 1 && ready) ws.send(JSON.stringify({ realtimeInput: { text: `손님이 화면의 카드(${c.dataset.t})를 눌렀어요. 이 조건을 짧게 설명해 주세요.` } }));
+});
+document.getElementById("face").addEventListener("click", () => { pinned = false; cardsEl.classList.remove("show"); });
 function esc(s) { return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
 
 // ---------- 프롬프트 / 도구 ----------
@@ -257,6 +263,8 @@ function mouthLoop() {
     let sum = 0; for (let i = 0; i < d.length; i++) { const v = (d[i] - 128) / 128; sum += v * v; }
     const vol = Math.min(1, Math.sqrt(sum / d.length) * 5), talking = playing.length > 0 && vol > 0.02;
     face.classList.toggle("talking", talking);
+    if (playing.length || pinned) lastBusy = performance.now();
+    else if (performance.now() - lastBusy > 8000) cardsEl.classList.remove("show");
     mouth.style.transform = `scaleY(${0.35 + vol * 1.3}) scaleX(${0.9 + vol * 0.25})`;
     rafId = requestAnimationFrame(tick);
   })();
