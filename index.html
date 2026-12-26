@@ -120,7 +120,7 @@ let ITEMS = [{"c":"SKT","m":"갤럭시 S26 256G","plan":"베스트 109(넷플릭
 const BUILTIN = ITEMS.slice();
 const $ = id => document.getElementById(id);
 const face = $("face"), cardsEl = $("cards"), dot = $("dot"), statusEl = $("status"), goBtn = $("go"), mouth = $("mouth");
-const DEFAULTS = { sheet_id: "18PTWfJshKV3BiLFclt0lv9XGSmZ3rVSKH9lJ1vTnyaQ" };
+const DEFAULTS = { sheet_id: "18PTWfJshKV3BiLFclt0lv9XGSmZ3rVSKH9lJ1vTnyaQ", client_id: "956134212983-fsqlkef14n348c37nvf4ho1v9lcmm79t.apps.googleusercontent.com" }; // 클라이언트 ID는 공개돼도 안전한 값(비밀 아님)
 const LS = k => localStorage.getItem("ddonggap_" + k) || DEFAULTS[k] || "";
 
 // ---------- 설정 ----------
