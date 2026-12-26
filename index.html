@@ -101,14 +101,17 @@ body{background:radial-gradient(ellipse at 50% 38%,var(--bg2),var(--bg) 70%);dis
  <input id="kModel" type="text" placeholder="gemini-live-1">
  <label>목소리</label>
  <select id="kVoice"><option>Kore</option><option>Puck</option><option>Aoede</option><option>Leda</option><option>Zephyr</option></select>
- <label>시세표 구글 시트 CSV 주소 (선택)</label>
- <input id="kCsv" type="url" placeholder="https://docs.google.com/spreadsheets/d/.../pub?output=csv">
- <div class="hint">첫 줄 제목: c, m, plan, move, change, extra, date. 비워 두면 내장 시세표(2026-12-26 12:00 기준)를 써요. 대화 시작할 때와 10분마다 자동 갱신해요.</div>
+ <label>구글 로그인용 클라이언트 ID (선택)</label>
+ <input id="kClient" type="text" placeholder="xxxx.apps.googleusercontent.com" autocomplete="off">
+ <label>상담 공용 시트 ID (선택)</label>
+ <input id="kSheet" type="text" placeholder="시트 주소의 /d/ 와 /edit 사이 글자" autocomplete="off">
+ <div class="hint">둘 다 넣으면 대화 시작할 때 구글 로그인(읽기 전용)으로 '앱_' 탭을 읽고, 10분마다 자동 갱신해요. 시트는 공개하지 않아요. 비우면 내장 시세표(2026-12-26 기준)만 쓰고, 날짜가 지나면 금액을 말하지 않아요.</div>
  <button id="kSave" type="button">저장</button>
  <button id="kClear" class="sub" type="button">키 지우기</button>
  <button id="kClose" class="sub" type="button">닫기</button>
 </div></div>
 
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 <script>
 let ITEMS = [{"c":"SKT","m":"갤럭시 S26 256G","plan":"베스트 109(넷플릭스) · 월 109,000원","move":"기기값 없음 + 매장 지원 3만원","change":"2만원","extra":"마이스마트콜3 +2, T올케어플러스6 +2","date":"요금제 2027-06-30 · 회선/반환 2027-07-01"},{"c":"SKT","m":"갤럭시 S26 Ultra 256G","plan":"베스트 109(넷플릭스) · 월 109,000원","move":"51만원","change":"56만원","extra":"마이스마트콜3 +2, T올케어플러스6 +2","date":"요금제 2027-06-30 · 회선/반환 2027-07-01"},{"c":"SKT","m":"갤럭시 Z 플립8 256G","plan":"베스트 109(넷플릭스) · 월 109,000원","move":"40만원","change":"45만원","extra":"마이스마트콜3 +2, T올케어플러스6 +2","date":"요금제 2027-06-30 · 회선/반환 2027-07-01"},{"c":"SKT","m":"갤럭시 Z 폴드8 256G","plan":"베스트 109(넷플릭스) · 월 109,000원","move":"104만원","change":"88만원","extra":"마이스마트콜3 +2, T올케어플러스6 +2","date":"요금제 2027-06-30 · 회선/반환 2027-07-01"},{"c":"SKT","m":"갤럭시 Z 폴드8 Ultra 256G","plan":"베스트 109(넷플릭스) · 월 109,000원","move":"129만원","change":"134만원","extra":"마이스마트콜3 +2, T올케어플러스6 +2","date":"요금제 2027-06-30 · 회선/반환 2027-07-01"},{"c":"SKT","m":"아이폰 18 Pro 256G","plan":"베스트 109(넷플릭스) · 월 109,000원","move":"91만원","change":"107만원","extra":"마이스마트콜3 +2, T올케어플러스6 +2","date":"요금제 2027-06-30 · 회선/반환 2027-07-01"},{"c":"SKT","m":"아이폰 18 Pro Max 256G","plan":"베스트 109(넷플릭스) · 월 109,000원","move":"179만원","change":"185만원","extra":"마이스마트콜3 +2, T올케어플러스6 +2","date":"요금제 2027-06-30 · 회선/반환 2027-07-01"},{"c":"SKT","m":"갤럭시 A17 LTE 128G","plan":"베스트 99(넷플릭스) · 월 99,000원","move":"4만원","change":"18.9만원","extra":"T올케어플러스6 +2","date":"요금제 2027-06-30 · 회선/반환 2027-07-01"},{"c":"KT","m":"갤럭시 S26 256G","plan":"초이스 더블(유튜브+넷플) · 월 120,000원","move":"기기값 없음 + 매장 지원 22만원","change":"10만원","extra":"필수팩 L +11, 폰케어 +1, OTT 구독 +4","date":"요금제·회선/반환 2027-06-28"},{"c":"KT","m":"갤럭시 S26+ 256G","plan":"초이스 더블(유튜브+넷플) · 월 120,000원","move":"4만원","change":"41만원","extra":"필수팩 L +11, 폰케어 +1, OTT 구독 +4","date":"요금제·회선/반환 2027-06-28"},{"c":"KT","m":"갤럭시 S26 Ultra 256G","plan":"초이스 더블(유튜브+넷플) · 월 120,000원","move":"39만원","change":"76만원","extra":"필수팩 L +11, 폰케어 +1, OTT 구독 +4","date":"요금제·회선/반환 2027-06-28"},{"c":"KT","m":"갤럭시 Z 플립8 256G","plan":"초이스 더블(유튜브+넷플) · 월 120,000원","move":"39만원","change":"58만원","extra":"필수팩 L +11, 폰케어 +1, OTT 구독 +4","date":"요금제·회선/반환 2027-06-28"},{"c":"KT","m":"갤럭시 Z 폴드8 256G","plan":"초이스 더블(유튜브+넷플) · 월 120,000원","move":"86만원","change":"112만원","extra":"필수팩 L +11, 폰케어 +1, OTT 구독 +4","date":"요금제·회선/반환 2027-06-28"},{"c":"KT","m":"갤럭시 Z 폴드8 Ultra 256G","plan":"초이스 더블(유튜브+넷플) · 월 120,000원","move":"129만원","change":"148만원","extra":"필수팩 L +11, 폰케어 +1, OTT 구독 +4","date":"요금제·회선/반환 2027-06-28"},{"c":"KT","m":"아이폰 18 Pro 256G","plan":"초이스 더블(유튜브+넷플) · 월 120,000원","move":"71만원","change":"103만원","extra":"필수팩 L +11, 폰케어 +1, OTT 구독 +4","date":"요금제·회선/반환 2027-06-28"},{"c":"KT","m":"아이폰 18 Pro Max 256G","plan":"초이스 더블(유튜브+넷플) · 월 120,000원","move":"115만원","change":"147만원","extra":"필수팩 L +11, 폰케어 +1, OTT 구독 +4","date":"요금제·회선/반환 2027-06-28"},{"c":"KT","m":"갤럭시 A17 LTE 128G","plan":"베이직 4GB · 월 37,000원","move":"상담 때 확인","change":"상담 때 확인","extra":"필수팩 L +6, 폰케어 +1, OTT 구독 +4","date":"요금제·회선/반환 2027-06-28"},{"c":"LG U+","m":"갤럭시 S26 256G","plan":"플러스플랜 115 · 월 115,000원","move":"기기값 없음 + 매장 지원 22만원","change":"기기값 없음 + 매장 지원 7만원","extra":"V컬러링+벨링 +4, 폰교체 패스 +5, sam+구글 원 +4, 인터넷 미결합 +1","date":"요금제·회선/반환 2027-06-25"},{"c":"LG U+","m":"갤럭시 S26 Ultra 256G","plan":"플러스플랜 115 · 월 115,000원","move":"28만원","change":"59만원","extra":"V컬러링+벨링 +4, 폰교체 패스 +5, sam+구글 원 +4, 인터넷 미결합 +1","date":"요금제·회선/반환 2027-06-25"},{"c":"LG U+","m":"갤럭시 Z 플립8 256G","plan":"플러스플랜 115 · 월 115,000원","move":"30만원","change":"34만원","extra":"V컬러링+벨링 +4, 폰교체 패스 +5, sam+구글 원 +4, 인터넷 미결합 +1","date":"요금제·회선/반환 2027-06-25"},{"c":"LG U+","m":"갤럭시 Z 폴드8 256G","plan":"플러스플랜 115 · 월 115,000원","move":"93만원","change":"83만원","extra":"V컬러링+벨링 +4, 폰교체 패스 +5, sam+구글 원 +4, 인터넷 미결합 +1","date":"요금제·회선/반환 2027-06-25"},{"c":"LG U+","m":"갤럭시 Z 폴드8 Ultra 256G","plan":"플러스플랜 115 · 월 115,000원","move":"109만원","change":"113만원","extra":"V컬러링+벨링 +4, 폰교체 패스 +5, sam+구글 원 +4, 인터넷 미결합 +1","date":"요금제·회선/반환 2027-06-25"},{"c":"LG U+","m":"아이폰 18 Pro 256G","plan":"플러스플랜 115 · 월 115,000원","move":"72만원","change":"90만원","extra":"V컬러링+벨링 +4, 폰교체 패스 +5, sam+구글 원 +4, 인터넷 미결합 +1","date":"요금제·회선/반환 2027-06-25"},{"c":"LG U+","m":"아이폰 18 Pro Max 256G","plan":"플러스플랜 115 · 월 115,000원","move":"118만원","change":"135만원","extra":"V컬러링+벨링 +4, 폰교체 패스 +5, sam+구글 원 +4, 인터넷 미결합 +1","date":"요금제·회선/반환 2027-06-25"},{"c":"LG U+","m":"갤럭시 버디5 128G","plan":"데이터플랜 9GB · 월 47,000원","move":"기기값 없음 + 매장 지원 25만원","change":"1만원","extra":"V컬러링+벨링 +4, 폰교체 패스 +5, sam+구글 원 +4, 인터넷 미결합 +1","date":"요금제·회선/반환 2027-06-25"}];
 const BUILTIN = ITEMS.slice();
@@ -118,14 +121,14 @@ const LS = k => localStorage.getItem("ddonggap_" + k) || "";
 
 // ---------- 설정 ----------
 $("kKey").value = LS("gemini_key"); $("kModel").value = LS("live_model") || "gemini-live-1";
-$("kVoice").value = LS("voice_name") || "Kore"; $("kCsv").value = LS("csv_url");
+$("kVoice").value = LS("voice_name") || "Kore"; $("kClient").value = LS("client_id"); $("kSheet").value = LS("sheet_id");
 $("cfg").onclick = () => $("panel").classList.add("open");
 $("kClose").onclick = () => $("panel").classList.remove("open");
 $("kSave").onclick = () => {
   localStorage.setItem("ddonggap_gemini_key", $("kKey").value.trim());
   localStorage.setItem("ddonggap_live_model", $("kModel").value.trim() || "gemini-live-1");
   localStorage.setItem("ddonggap_voice_name", $("kVoice").value);
-  localStorage.setItem("ddonggap_csv_url", $("kCsv").value.trim());
+  localStorage.setItem("ddonggap_client_id", $("kClient").value.trim()); localStorage.setItem("ddonggap_sheet_id", $("kSheet").value.trim()); tokenClient = null; token = "";
   $("panel").classList.remove("open"); setStatus("저장됨", "on");
 };
 $("kClear").onclick = () => { localStorage.removeItem("ddonggap_gemini_key"); $("kKey").value = ""; setStatus("키 삭제됨", ""); };
@@ -133,62 +136,86 @@ $("kClear").onclick = () => { localStorage.removeItem("ddonggap_gemini_key"); $(
 function setStatus(t, cls) { statusEl.textContent = t; dot.className = cls || ""; }
 function setMood(m) { face.classList.remove("idle","happy","think","wow","wink"); face.classList.add(["happy","think","wow","wink"].includes(m) ? m : "idle"); }
 
-// ---------- 시세표 (선택: 구글 시트 CSV) ----------
-function parseCSV(t) {
-  const rows = []; let r = [], f = "", q = false;
-  for (let i = 0; i < t.length; i++) {
-    const ch = t[i];
-    if (q) { if (ch === '"') { if (t[i+1] === '"') { f += '"'; i++; } else q = false; } else f += ch; }
-    else if (ch === '"') q = true;
-    else if (ch === ",") { r.push(f); f = ""; }
-    else if (ch === "\n") { r.push(f); rows.push(r); r = []; f = ""; }
-    else if (ch !== "\r") f += ch;
+// ---------- 시세표: 구글 시트(로그인 방식, 링크 공개 아님) ----------
+const SHEETS_API = "https://sheets.googleapis.com/v4/spreadsheets/";
+const BUILTIN_DATE = "2026-12-26";
+let dataDate = BUILTIN_DATE, sheetText = "", fullLoaded = false, tokenClient = null, token = "", tokenExp = 0, tokenWait = null;
+const today = () => new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Seoul" }).format(new Date());
+const sheetConfigured = () => LS("client_id") && LS("sheet_id");
+const stale = () => dataDate !== today();
+
+function getToken(interactive) {
+  if (token && Date.now() < tokenExp - 60000) return Promise.resolve(token);
+  if (!window.google?.accounts?.oauth2) return Promise.reject(new Error("구글 로그인 스크립트를 못 불러왔어요"));
+  return new Promise((resolve, reject) => {
+    tokenWait = { resolve, reject };
+    if (!tokenClient) tokenClient = google.accounts.oauth2.initTokenClient({
+      client_id: LS("client_id"), scope: "https://www.googleapis.com/auth/spreadsheets.readonly",
+      callback: r => { if (r.access_token) { token = r.access_token; tokenExp = Date.now() + r.expires_in * 1000; tokenWait.resolve(token); } else tokenWait.reject(new Error(r.error || "로그인 실패")); },
+      error_callback: e => tokenWait.reject(new Error(e.type || "로그인 취소")) });
+    tokenClient.requestAccessToken({ prompt: interactive && !localStorage.getItem("ddonggap_signed") ? "consent" : "" });
+  }).then(t => { localStorage.setItem("ddonggap_signed", "1"); return t; });
+}
+async function sheetGet(ranges) {
+  const t = await getToken(false);
+  const q = ranges.map(r => "ranges=" + encodeURIComponent(r)).join("&");
+  const res = await fetch(`${SHEETS_API}${encodeURIComponent(LS("sheet_id"))}/values:batchGet?${q}`, { headers: { Authorization: "Bearer " + t } });
+  if (!res.ok) throw new Error("시트 읽기 실패 " + res.status);
+  return (await res.json()).valueRanges.map(v => v.values || []);
+}
+const objs = rows => { const h = (rows[0] || []).map(s => String(s).trim()); return rows.slice(1).map(r => Object.fromEntries(h.map((k, i) => [k, String(r[i] ?? "").trim()]))); };
+function groupRows(rows) {
+  const g = new Map();
+  for (const r of rows) {
+    if (!r["통신사"] || !r["기종"] || r["상태"] === "판매중지") continue;
+    const k = r["통신사"] + "|" + r["기종"] + "|" + r["요금제"];
+    const it = g.get(k) || { c: r["통신사"], m: r["기종"], plan: r["요금제"] + (r["월요금_원"] ? " · 월 " + Number(r["월요금_원"]).toLocaleString() + "원" : "") };
+    const t = r["가입유형"] === "기기변경" ? "change" : "move", sel = r["할인방식"] === "선택약정";
+    const base = sel ? t + "Sel" : t;
+    it[base] = r["손님께_말할_금액"]; if (!sel) it[t + "No"] = r["부가_모두_빼면_말할_금액"];
+    if (r["먼저_확인할_조건"]) it["check_" + t] = r["먼저_확인할_조건"];
+    if (r["상태"] && r["상태"] !== "판매중") it.status = r["상태"];
+    g.set(k, it);
   }
-  if (f || r.length) { r.push(f); rows.push(r); }
-  return rows;
+  return [...g.values()].map(it => ({ move: "-", change: "-", ...it }));
 }
 async function refreshSheet() {
-  const url = LS("csv_url"); if (!url) return;
+  if (!sheetConfigured()) { ITEMS = BUILTIN; dataDate = BUILTIN_DATE; sheetText = ""; return; }
   try {
-    const rows = parseCSV(await (await fetch(url, { cache: "no-store" })).text());
-    const h = rows.shift().map(s => s.trim());
-    const items = rows.filter(r => r.length >= h.length).map(r => Object.fromEntries(h.map((k, i) => [k, r[i].trim()])))
-      .filter(o => o.c && o.m && o.move && o.change);
-    if (items.length) ITEMS = items;
-  } catch (e) { console.warn("시트 갱신 실패, 기존 표 유지", e); }
+    const names = ["앱_안내", "앱_규칙", "앱_질문답", "앱_매장정보", "앱_상담순서", "앱_부가보험", "앱_금액"];
+    const v = await sheetGet(names);
+    const guide = objs(v[0]), d = guide.find(r => r["항목"] === "기준일");
+    dataDate = d ? d["내용"] : "";
+    sheetText = names.slice(0, 6).map((n, i) => `[${n}]\n` + v[i].map(r => r.join(" | ")).join("\n")).join("\n\n");
+    ITEMS = groupRows(objs(v[6])); fullLoaded = false;
+  } catch (e) { console.warn("시트 갱신 실패, 기존 자료 유지", e); setStatus("시트 갱신 실패: " + e.message, "err"); }
+}
+async function loadFull() {
+  if (fullLoaded || !sheetConfigured()) return; fullLoaded = true;
+  try { const [rows] = await sheetGet(["앱_금액_전체"]); const have = new Set(ITEMS.map(i => i.c + "|" + i.m + "|" + i.plan)); ITEMS = ITEMS.concat(groupRows(objs(rows)).filter(i => !have.has(i.c + "|" + i.m + "|" + i.plan))); } catch (e) { fullLoaded = false; }
 }
 
 // ---------- 시세 검색 + 카드 ----------
-const RULES = [
-  [/s\s*26\s*(ultra|울트라)|26\s*울트라/i, m => m.includes("S26 Ultra")],
-  [/s\s*26\s*(\+|플러스)/i, m => m.includes("S26+")],
-  [/s\s*26|에스\s*26/i, m => m.includes("S26 256G")],
-  [/(폴드|fold)\s*8\s*(ultra|울트라)/i, m => m.includes("폴드8 Ultra")],
-  [/(폴드|fold)\s*8/i, m => m.includes("폴드8 256G")],
-  [/(플립|flip)\s*8/i, m => m.includes("플립8")],
-  [/(아이폰|iphone)\s*18\s*(pro\s*max|프로\s*맥스|프맥)/i, m => m.includes("18 Pro Max")],
-  [/(아이폰|iphone)\s*18\s*(pro|프로)/i, m => m.includes("18 Pro 256G")],
-  [/(아이폰|iphone)\s*18/i, m => m.includes("아이폰 18")],
-  [/버디|효도|입문/i, m => m.includes("버디5") || m.includes("A17")],
-  [/a\s*17|에이\s*17/i, m => m.includes("A17")],
-];
-function search(query, carrier) {
-  const rule = RULES.find(([rx]) => rx.test(query));
-  const cf = /skt|에스케이/i.test(carrier || "") ? "SKT" : /^kt|케이티/i.test(carrier || "") ? "KT" : /lg|엘지|유플/i.test(carrier || "") ? "LG U+" : null;
-  const nq = query.toLowerCase().replace(/\s+/g, "");
-  return ITEMS.filter(it => (!cf || it.c === cf) &&
-    (rule ? rule[1](it.m) : it.m.toLowerCase().replace(/\s+/g, "").includes(nq)));
+const nz = s => String(s).toLowerCase().replace(/\s+/g, "").replace(/울트라/g, "ultra").replace(/프로맥스/g, "promax").replace(/프로/g, "pro").replace(/플러스/g, "+").replace(/플립/g, "flip").replace(/폴드/g, "fold").replace(/갤럭시/g, "galaxy").replace(/아이폰/g, "iphone");
+const carrierOf = c => /skt|에스케이/i.test(c || "") ? "SKT" : /^\s*kt|케이티/i.test(c || "") ? "KT" : /lg|엘지|유플/i.test(c || "") ? "LG U+" : null;
+function match(query, carrier, pool) {
+  const cf = carrierOf(carrier), q = nz(query).replace(/256g|128g|512g|1t|가격|얼마/g, "");
+  return pool.filter(it => (!cf || it.c === cf) && nz(it.m).replace(/256g|128g|512g|1t/g, "").includes(q) || (!cf || it.c === cf) && q.length > 1 && nz(it.m + it.plan).includes(q));
+}
+async function search(query, carrier) {
+  let rows = match(query, carrier, ITEMS);
+  if (!rows.length && sheetConfigured()) { await loadFull(); rows = match(query, carrier, ITEMS); }
+  return rows;
 }
 let pinned = false, lastBusy = 0;
 function showCards(rows, type) {
   pinned = false; lastBusy = performance.now();
   cardsEl.innerHTML = rows.slice(0, 8).map(it => {
-    const bc = it.c === "LG U+" ? "LG" : it.c;
-    const val = type === "change" ? it.change : it.move;
-    const lab = type === "change" ? "기기변경" : "번호이동";
+    const bc = it.c === "LG U+" ? "LG" : it.c, ch = type === "change";
+    const val = ch ? it.change : it.move, sel = ch ? it.changeSel : it.moveSel, no = ch ? it.changeNo : it.moveNo, chk = ch ? it.check_change : it.check_move, lab = ch ? "기기변경" : "번호이동";
     return `<div class="card" data-t="${esc(it.c + " " + it.m + " " + lab)}"><span class="badge ${bc}">${esc(it.c)}</span> <span class="cs">${lab}</span>
       <div class="cm">${esc(it.m)}</div><div class="cp">${esc(val)}</div>
-      <div class="cs">${esc(it.plan)}<br>미가입 시 추가: ${esc(it.extra || "-")}<br>매장 지원 반환 조건이 끝나는 날: ${esc(it.date || "-")}</div></div>`;
+      <div class="cs">${esc(it.plan)}${sel ? "<br>선택약정 " + esc(sel) : ""}${no ? "<br>부가 안 하시면 " + esc(no) : ""}${chk ? "<br>먼저 확인: " + esc(chk) : ""}${it.status ? "<br>" + esc(it.status) : ""}<br>기준일 ${esc(dataDate)}</div></div>`;
   }).join("");
   cardsEl.classList.add("show");
 }
@@ -203,19 +230,19 @@ function esc(s) { return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&l
 
 // ---------- 프롬프트 / 도구 ----------
 function systemPrompt() {
+  const priceBlock = stale()
+    ? `오늘 금액이 아직 올라오지 않았어(자료 기준일 ${dataDate || "없음"}, 오늘 ${today()}). 금액은 절대 말하지 말고 "오늘 금액이 아직 안 올라왔어요, 직원에게 확인해 주세요"라고만 해.`
+    : `오늘 시세표(기준일 ${dataDate}). 아래는 통신사·기종·요금제별 정리야. move=번호이동, change=기기변경, *Sel=선택약정, *No=부가서비스를 모두 뺄 때 말할 금액, check_*=손님께 먼저 여쭐 조건. 금액은 적힌 문구 그대로 말해.\n${JSON.stringify(ITEMS)}`;
   return `너는 공주 휴대폰 매장 '폰값똥값' 카운터 마스코트 '똥값이'야. 손님과 음성으로 실시간 대화해.
 말투: 밝고 귀엽고 살짝 능청스럽고 친절한 합니다·하세요체. 1~2문장으로 짧고 자연스럽게.
 같은 기종의 통신사별 가격은 모델명을 반복하지 말고 "SKT 91만원, KT 71만원, LG U+ 72만원"처럼 사람처럼 짧게 말해.
 질문에 통신사나 유형(번호이동/기기변경)이 없으면 "지금 쓰시는 통신사 어디세요? 번호이동이랑 기기변경 중에 어떤 거 보시나요?" 한 마디로 자연스럽게 되물어.
-부가서비스·유지기간·두 기종 비교·통신사 비교도 아래 시세표로 자연스럽게 답해.
-가격이나 조건을 말할 때는 show_prices 도구를 호출해 화면 카드도 띄워. 감정이 바뀔 때 set_mood 도구로 표정을 바꿔(happy, wow, wink, think, idle).
-절대 쓰면 안 되는 말: 현금, 공짜, 무료(가격 뜻), 최저, 최고, 최대, 1등, 제일, 가장 싸다, 무조건, 기기값 할인, 경쟁 매장 이름, 해지 가능일.
+가격이나 조건을 말할 때는 show_prices 도구를 호출해 화면 카드도 띄워. 시세표에 없는 기종은 show_prices로 한 번 더 찾아보고, 그래도 없으면 금액을 추측하지 말고 "확인 후 바로 알려 드리겠습니다"라고 해. 감정이 바뀔 때 set_mood 도구로 표정을 바꿔(happy, wow, wink, think, idle).
+절대 쓰면 안 되는 말: 현금, 공짜, 0원, 무료(가격 뜻), 최저, 최고, 최대, 1등, 제일, 가장 싸다, 무조건, 기기값 할인, 경쟁 매장 이름, 해지 가능일. 나이에 따라 금액을 다르게 말하지 마.
 유지기간 날짜는 "매장 지원 반환 조건이 끝나는 날"이라고만 말해.
-손님 이름·전화번호·생년월일·신분증 정보는 절대 묻지 말고, 말하려 하면 말리고 저장하지 마.
-기준: 2026-12-26 12:00, 오후 6시까지 방문·상담 시작, 오후 7시 개통분까지, 24개월 약정, 할부수수료 연 5.9%, 유심 8,800원 별도, 기기값은 할부 또는 통신사 일시불(공주페이·매장 카드단말기 불가). 가입제한은 개통 전 본인이 직접 해지.
-표에 없는 기종이면 금액을 추측하지 말고 "확인 후 바로 알려 드리겠습니다"라고 해.
-오늘 시세표(JSON, move=번호이동, change=기기변경):
-${JSON.stringify(ITEMS)}`;
+손님 이름·전화번호·생년월일·신분증 정보는 절대 묻지 말고, 말하려 하면 말리고 저장하지 마. 기기값은 할부 또는 통신사 일시불이고 공주페이·매장 카드단말기는 안 돼.
+${priceBlock}
+${sheetText ? "\n매장 자료(시트 '앱_' 탭 내용. 아래 규칙은 위 말투보다 금액·조건에 관해서는 우선해):\n" + sheetText : ""}`;
 }
 const TOOLS = [{ functionDeclarations: [
   { name: "show_prices", description: "손님이 가격·조건을 물을 때 화면에 시세 카드를 띄우고 해당 행을 돌려준다.",
@@ -226,13 +253,14 @@ const TOOLS = [{ functionDeclarations: [
   { name: "set_mood", description: "얼굴 표정 변경",
     parameters: { type: "OBJECT", properties: { mood: { type: "STRING", description: "happy, wow, wink, think, idle" } }, required: ["mood"] } }
 ]}];
-function runTool(c) {
+async function runTool(c) {
   if (c.name === "set_mood") { setMood(c.args?.mood); return { ok: true }; }
   if (c.name === "show_prices") {
-    const rows = search(c.args?.query || "", c.args?.carrier);
+    if (stale()) return { error: "오늘 금액이 아직 안 올라왔어요. 금액을 말하지 말고 직원에게 확인하라고 안내하세요." };
+    const rows = await search(c.args?.query || "", c.args?.carrier);
     const type = c.args?.type === "change" ? "change" : "move";
     if (rows.length) showCards(rows, type);
-    return { rows: rows.map(({ c, m, plan, move, change, extra, date }) => ({ c, m, plan, move, change, extra, date })) };
+    return { rows: rows.slice(0, 12) };
   }
   return { error: "unknown tool" };
 }
@@ -278,6 +306,7 @@ async function start() {
   const key = LS("gemini_key");
   if (!key) { $("panel").classList.add("open"); setStatus("먼저 설정에서 API 키를 넣어 주세요", "err"); return; }
   setStatus("연결 중…", "busy"); goBtn.disabled = true;
+  const tokP = sheetConfigured() ? getToken(true).catch(e => { setStatus("시트 로그인 실패: " + e.message, "err"); }) : null;
   try {
     if (!ac) {
       ac = new (window.AudioContext || window.webkitAudioContext)();
@@ -298,7 +327,7 @@ async function start() {
     return;
   }
   active = true; retries = 0; goBtn.disabled = false; goBtn.textContent = "대화 종료"; goBtn.classList.add("live");
-  acquireWake(); await refreshSheet(); sheetTimer = setInterval(refreshSheet, 600000);
+  acquireWake(); if (tokP) await tokP; await refreshSheet(); sheetTimer = setInterval(refreshSheet, 600000);
   connect(true);
 }
 let ready = false;
@@ -324,7 +353,7 @@ function connect(greet) {
       for (const p of sc.modelTurn?.parts || []) if (p.inlineData?.data) playPcm(p.inlineData.data);
     }
     if (m.toolCall) {
-      const responses = m.toolCall.functionCalls.map(c => ({ id: c.id, name: c.name, response: { output: runTool(c) } }));
+      const responses = await Promise.all(m.toolCall.functionCalls.map(async c => ({ id: c.id, name: c.name, response: { output: await runTool(c) } })));
       ws.send(JSON.stringify({ toolResponse: { functionResponses: responses } }));
     }
   };
