@@ -10,9 +10,9 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hidden;
  font-family:-apple-system,BlinkMacSystemFont,"Pretendard","Apple SD Gothic Neo","Noto Sans KR",sans-serif}
-body{background:radial-gradient(ellipse at 50% 38%,var(--bg2),var(--bg) 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;
- padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-#face{width:min(88vw,62vh);aspect-ratio:240/192;animation:breathe 4s ease-in-out infinite;margin-bottom:12vh}
+body{background:radial-gradient(ellipse at 50% 38%,var(--bg2),var(--bg) 70%);}
+#main{position:fixed;inset:0 0 calc(66px + env(safe-area-inset-bottom)) 0;overflow-y:auto;padding:72px 14px 20px;display:flex;flex-direction:column;align-items:center}
+#face{flex:none;width:min(64vw,34vh,260px);aspect-ratio:240/192;animation:breathe 4s ease-in-out infinite;margin-bottom:8px}
 @keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.025) translateY(-5px)}}
 #face svg{width:100%;height:100%;overflow:visible}
 .blink{transform-box:fill-box;transform-origin:center;animation:blink 4.3s infinite}
@@ -29,14 +29,20 @@ body{background:radial-gradient(ellipse at 50% 38%,var(--bg2),var(--bg) 70%);dis
 @keyframes ring{0%{transform:scale(.94);opacity:.8}100%{transform:scale(1.18);opacity:0}}
 .tdot{animation:td 1.2s infinite}.tdot:nth-child(2){animation-delay:.2s}.tdot:nth-child(3){animation-delay:.4s}
 @keyframes td{0%,100%{opacity:.25}50%{opacity:1}}
-#cards{position:fixed;left:0;right:0;bottom:calc(74px + env(safe-area-inset-bottom));display:flex;gap:10px;overflow-x:auto;padding:10px 14px;
- transform:translateY(130%);opacity:0;transition:transform .55s cubic-bezier(.2,.9,.3,1),opacity .4s;pointer-events:none}
-#cards.show{transform:none;opacity:1;pointer-events:auto}
-.card{flex:0 0 auto;min-width:200px;max-width:260px;background:#faf7ee;color:#17231f;border-radius:16px;padding:12px 14px;box-shadow:0 10px 26px rgba(0,0,0,.45)}
+.card{width:100%;background:#faf7ee;color:#17231f;border-radius:16px;padding:12px 14px;box-shadow:0 10px 26px rgba(0,0,0,.45)}
 .badge{display:inline-block;font-size:11px;font-weight:800;color:#fff;padding:2px 7px;border-radius:6px}
 .badge.SKT{background:var(--skt)}.badge.KT{background:var(--kt)}.badge.LG{background:var(--lg)}
 .cm{font-weight:700;font-size:14px;margin-top:5px}.cp{font-weight:900;font-size:21px;color:#0f5143;margin:3px 0}
 .cs{font-size:11.5px;color:#5a6a64;line-height:1.4}
+#guide{width:100%;max-width:560px;background:#faf7ee;color:#17231f;border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:10px;box-shadow:0 10px 28px rgba(0,0,0,.4)}
+.ghead{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:13px}.ghead button{border:0;background:none;color:#5a6a64;font-size:12px;font-weight:700}
+.gq{text-align:center;font-weight:900;font-size:19px;margin:4px 0}.gsum{text-align:center;font-size:13px;color:#5a6a64}.gh{text-align:center;font-size:11.5px;color:#9a8f7a}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chip{border:1.5px solid #dfdac8;background:#fff;border-radius:999px;padding:10px 18px;font-size:14px;font-weight:700;color:#17231f}.chip:active{background:#ffd84d}
+#gForm{display:none;gap:8px}#gForm input{flex:1;min-width:0;border:1.5px solid #dfdac8;border-radius:999px;padding:11px 16px;font-size:15px;background:#fff}#gForm button{border:0;border-radius:50%;width:44px;height:44px;background:#0f5143;color:#ffd84d;font-size:18px}
+#gMode{display:none;gap:6px;justify-content:flex-end}#gMode button{border:1.5px solid #dfdac8;background:#fff;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:700}#gMode button.on{background:#17231f;color:#fff;border-color:#17231f}
+#gResults{display:flex;flex-direction:column;gap:10px}
+#gResults .card{box-shadow:none;border:1.5px solid #e6e1cf;background:#fff}.ctop{display:flex;justify-content:space-between;align-items:center}
 #bar{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
 #dot{width:12px;height:12px;border-radius:50%;background:#667;flex:none}
 #dot.on{background:#55e595;box-shadow:0 0 10px #55e595}#dot.busy{background:var(--accent);animation:p .8s infinite}#dot.err{background:#ff5b5b}
@@ -62,6 +68,7 @@ body{background:radial-gradient(ellipse at 50% 38%,var(--bg2),var(--bg) 70%);dis
 <div id="privacy">이름·전화번호·생년월일·신분증 정보는 말씀하지 마세요. 이 화면은 저장하지 않아요. (무료 티어는 대화가 모델 개선에 쓰일 수 있어요)</div>
 
 <div id="asof"></div>
+<div id="main">
 <div id="face" class="idle">
 <svg viewBox="0 0 240 192">
  <rect id="ring" x="26" y="64" width="188" height="114" rx="44" fill="none" stroke="#ff7b7b" stroke-width="6"/>
@@ -88,7 +95,14 @@ body{background:radial-gradient(ellipse at 50% 38%,var(--bg2),var(--bg) 70%);dis
 </svg>
 </div>
 
-<div id="cards"></div>
+<div id="guide">
+ <div class="ghead"><span>🤖 AI 가격 안내</span><button id="gReset" type="button">↻ 다시 묻기</button></div>
+ <div id="gSteps"></div>
+ <form id="gForm"><input id="gInput" type="text" placeholder="예: 아이폰 17 가격 알려줘" autocomplete="off"><button type="submit" aria-label="질문">➤</button></form>
+ <div id="gMode"><button type="button" data-m="공시" class="on">공통지원금</button><button type="button" data-m="선약">선택약정</button></div>
+ <div id="gResults"></div>
+</div>
+</div>
 
 <div id="bar">
  <span id="dot"></span><span id="status">대기 중</span>
@@ -119,7 +133,7 @@ body{background:radial-gradient(ellipse at 50% 38%,var(--bg2),var(--bg) 70%);dis
 let ITEMS = [{"c":"SKT","m":"갤럭시 S26 256G","plan":"베스트 109(넷플릭스) · 월 109,000원","move":"기기값 없음 + 매장 지원 3만원","change":"2만원","extra":"마이스마트콜3 +2, T올케어플러스6 +2","date":"요금제 2027-06-30 · 회선/반환 2027-07-01"},{"c":"SKT","m":"갤럭시 S26 Ultra 256G","plan":"베스트 109(넷플릭스) · 월 109,000원","move":"51만원","change":"56만원","extra":"마이스마트콜3 +2, T올케어플러스6 +2","date":"요금제 2027-06-30 · 회선/반환 2027-07-01"},{"c":"SKT","m":"갤럭시 Z 플립8 256G","plan":"베스트 109(넷플릭스) · 월 109,000원","move":"40만원","change":"45만원","extra":"마이스마트콜3 +2, T올케어플러스6 +2","date":"요금제 2027-06-30 · 회선/반환 2027-07-01"},{"c":"SKT","m":"갤럭시 Z 폴드8 256G","plan":"베스트 109(넷플릭스) · 월 109,000원","move":"104만원","change":"88만원","extra":"마이스마트콜3 +2, T올케어플러스6 +2","date":"요금제 2027-06-30 · 회선/반환 2027-07-01"},{"c":"SKT","m":"갤럭시 Z 폴드8 Ultra 256G","plan":"베스트 109(넷플릭스) · 월 109,000원","move":"129만원","change":"134만원","extra":"마이스마트콜3 +2, T올케어플러스6 +2","date":"요금제 2027-06-30 · 회선/반환 2027-07-01"},{"c":"SKT","m":"아이폰 18 Pro 256G","plan":"베스트 109(넷플릭스) · 월 109,000원","move":"91만원","change":"107만원","extra":"마이스마트콜3 +2, T올케어플러스6 +2","date":"요금제 2027-06-30 · 회선/반환 2027-07-01"},{"c":"SKT","m":"아이폰 18 Pro Max 256G","plan":"베스트 109(넷플릭스) · 월 109,000원","move":"179만원","change":"185만원","extra":"마이스마트콜3 +2, T올케어플러스6 +2","date":"요금제 2027-06-30 · 회선/반환 2027-07-01"},{"c":"SKT","m":"갤럭시 A17 LTE 128G","plan":"베스트 99(넷플릭스) · 월 99,000원","move":"4만원","change":"18.9만원","extra":"T올케어플러스6 +2","date":"요금제 2027-06-30 · 회선/반환 2027-07-01"},{"c":"KT","m":"갤럭시 S26 256G","plan":"초이스 더블(유튜브+넷플) · 월 120,000원","move":"기기값 없음 + 매장 지원 22만원","change":"10만원","extra":"필수팩 L +11, 폰케어 +1, OTT 구독 +4","date":"요금제·회선/반환 2027-06-28"},{"c":"KT","m":"갤럭시 S26+ 256G","plan":"초이스 더블(유튜브+넷플) · 월 120,000원","move":"4만원","change":"41만원","extra":"필수팩 L +11, 폰케어 +1, OTT 구독 +4","date":"요금제·회선/반환 2027-06-28"},{"c":"KT","m":"갤럭시 S26 Ultra 256G","plan":"초이스 더블(유튜브+넷플) · 월 120,000원","move":"39만원","change":"76만원","extra":"필수팩 L +11, 폰케어 +1, OTT 구독 +4","date":"요금제·회선/반환 2027-06-28"},{"c":"KT","m":"갤럭시 Z 플립8 256G","plan":"초이스 더블(유튜브+넷플) · 월 120,000원","move":"39만원","change":"58만원","extra":"필수팩 L +11, 폰케어 +1, OTT 구독 +4","date":"요금제·회선/반환 2027-06-28"},{"c":"KT","m":"갤럭시 Z 폴드8 256G","plan":"초이스 더블(유튜브+넷플) · 월 120,000원","move":"86만원","change":"112만원","extra":"필수팩 L +11, 폰케어 +1, OTT 구독 +4","date":"요금제·회선/반환 2027-06-28"},{"c":"KT","m":"갤럭시 Z 폴드8 Ultra 256G","plan":"초이스 더블(유튜브+넷플) · 월 120,000원","move":"129만원","change":"148만원","extra":"필수팩 L +11, 폰케어 +1, OTT 구독 +4","date":"요금제·회선/반환 2027-06-28"},{"c":"KT","m":"아이폰 18 Pro 256G","plan":"초이스 더블(유튜브+넷플) · 월 120,000원","move":"71만원","change":"103만원","extra":"필수팩 L +11, 폰케어 +1, OTT 구독 +4","date":"요금제·회선/반환 2027-06-28"},{"c":"KT","m":"아이폰 18 Pro Max 256G","plan":"초이스 더블(유튜브+넷플) · 월 120,000원","move":"115만원","change":"147만원","extra":"필수팩 L +11, 폰케어 +1, OTT 구독 +4","date":"요금제·회선/반환 2027-06-28"},{"c":"KT","m":"갤럭시 A17 LTE 128G","plan":"베이직 4GB · 월 37,000원","move":"상담 때 확인","change":"상담 때 확인","extra":"필수팩 L +6, 폰케어 +1, OTT 구독 +4","date":"요금제·회선/반환 2027-06-28"},{"c":"LG U+","m":"갤럭시 S26 256G","plan":"플러스플랜 115 · 월 115,000원","move":"기기값 없음 + 매장 지원 22만원","change":"기기값 없음 + 매장 지원 7만원","extra":"V컬러링+벨링 +4, 폰교체 패스 +5, sam+구글 원 +4, 인터넷 미결합 +1","date":"요금제·회선/반환 2027-06-25"},{"c":"LG U+","m":"갤럭시 S26 Ultra 256G","plan":"플러스플랜 115 · 월 115,000원","move":"28만원","change":"59만원","extra":"V컬러링+벨링 +4, 폰교체 패스 +5, sam+구글 원 +4, 인터넷 미결합 +1","date":"요금제·회선/반환 2027-06-25"},{"c":"LG U+","m":"갤럭시 Z 플립8 256G","plan":"플러스플랜 115 · 월 115,000원","move":"30만원","change":"34만원","extra":"V컬러링+벨링 +4, 폰교체 패스 +5, sam+구글 원 +4, 인터넷 미결합 +1","date":"요금제·회선/반환 2027-06-25"},{"c":"LG U+","m":"갤럭시 Z 폴드8 256G","plan":"플러스플랜 115 · 월 115,000원","move":"93만원","change":"83만원","extra":"V컬러링+벨링 +4, 폰교체 패스 +5, sam+구글 원 +4, 인터넷 미결합 +1","date":"요금제·회선/반환 2027-06-25"},{"c":"LG U+","m":"갤럭시 Z 폴드8 Ultra 256G","plan":"플러스플랜 115 · 월 115,000원","move":"109만원","change":"113만원","extra":"V컬러링+벨링 +4, 폰교체 패스 +5, sam+구글 원 +4, 인터넷 미결합 +1","date":"요금제·회선/반환 2027-06-25"},{"c":"LG U+","m":"아이폰 18 Pro 256G","plan":"플러스플랜 115 · 월 115,000원","move":"72만원","change":"90만원","extra":"V컬러링+벨링 +4, 폰교체 패스 +5, sam+구글 원 +4, 인터넷 미결합 +1","date":"요금제·회선/반환 2027-06-25"},{"c":"LG U+","m":"아이폰 18 Pro Max 256G","plan":"플러스플랜 115 · 월 115,000원","move":"118만원","change":"135만원","extra":"V컬러링+벨링 +4, 폰교체 패스 +5, sam+구글 원 +4, 인터넷 미결합 +1","date":"요금제·회선/반환 2027-06-25"},{"c":"LG U+","m":"갤럭시 버디5 128G","plan":"데이터플랜 9GB · 월 47,000원","move":"기기값 없음 + 매장 지원 25만원","change":"1만원","extra":"V컬러링+벨링 +4, 폰교체 패스 +5, sam+구글 원 +4, 인터넷 미결합 +1","date":"요금제·회선/반환 2027-06-25"}];
 const BUILTIN = ITEMS.slice();
 const $ = id => document.getElementById(id);
-const face = $("face"), cardsEl = $("cards"), dot = $("dot"), statusEl = $("status"), goBtn = $("go"), mouth = $("mouth");
+const face = $("face"), cardsEl = $("gResults"), dot = $("dot"), statusEl = $("status"), goBtn = $("go"), mouth = $("mouth");
 const DEFAULTS = { sheet_id: "18PTWfJshKV3BiLFclt0lv9XGSmZ3rVSKH9lJ1vTnyaQ", client_id: "956134212983-fsqlkef14n348c37nvf4ho1v9lcmm79t.apps.googleusercontent.com" }; // 클라이언트 ID는 공개돼도 안전한 값(비밀 아님)
 const LS = k => localStorage.getItem("ddonggap_" + k) || DEFAULTS[k] || "";
 
@@ -219,17 +233,6 @@ async function search(query, carrier) {
   return rows;
 }
 let pinned = false, lastBusy = 0;
-function showCards(rows, type) {
-  pinned = false; lastBusy = performance.now();
-  cardsEl.innerHTML = rows.slice(0, 8).map(it => {
-    const bc = it.c === "LG U+" ? "LG" : it.c, ch = type === "change";
-    const val = ch ? it.change : it.move, sel = ch ? it.changeSel : it.moveSel, no = ch ? it.changeNo : it.moveNo, chk0 = ch ? it.check_change : it.check_move, chk = chk0 && (guideMap[chk0] || chk0), lab = ch ? "기기변경" : "번호이동";
-    return `<div class="card" data-t="${esc(it.c + " " + it.m + " " + lab)}"><span class="badge ${bc}">${esc(it.c)}</span> <span class="cs">${lab}</span>
-      <div class="cm">${esc(it.m)}</div><div class="cp">${esc(val)}</div>
-      <div class="cs">${esc(it.plan)}${sel ? "<br>선택약정 " + esc(sel) : ""}${no ? "<br>부가 안 하시면 " + esc(no) : ""}${chk ? "<br>먼저 확인: " + esc(chk) : ""}${it.status ? "<br>" + esc(it.status) : ""}<br>기준일 ${esc(dataDate)}</div></div>`;
-  }).join("") + `<div class="card foot">${linkify(footerText)}</div>`;
-  cardsEl.classList.add("show");
-}
 const linkify = t => esc(t).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>').replace(/\n/g, "<br>");
 function showAsof() { const e = $("asof"); e.textContent = "기준일 " + (dataDate || "없음") + (stale() ? " · 오늘 금액 아직 없음" : ""); e.classList.toggle("old", stale()); }
 // 카드는 AI가 말하는 동안 유지, 말이 끝난 뒤 8초 후 내려감. 카드를 누르면 고정.
@@ -272,7 +275,7 @@ async function runTool(c) {
   if (c.name === "show_prices") {
     if (stale()) return { error: "오늘 금액이 아직 안 올라왔어요. 금액을 말하지 말고 직원에게 확인하라고 안내하세요." };
     const rows = await search(c.args?.query || "", c.args?.carrier);
-    const type = c.args?.type === "change" ? "change" : "move";
+    const type = c.args?.type === "change" ? "change" : c.args?.type === "move" ? "move" : null;
     if (rows.length) showCards(rows, type);
     return { rows: rows.slice(0, 12) };
   }
@@ -390,6 +393,63 @@ function stop(keepMsg) {
   goBtn.textContent = "대화 시작"; goBtn.classList.remove("live");
   if (!keepMsg) setStatus("대기 중", "");
 }
+// ---------- 로봇 아래 가격 안내 (통신사 고르기 → 기기 묻기 → 결과) ----------
+const G = { cur: "", target: "", mode: "공시", lastRows: [], forced: null };
+const CARRIERS = ["SKT", "KT", "LG U+", "알뜰폰"];
+function renderSteps() {
+  const box = $("gSteps"), chip = (t, d, extra = "") => `<button type="button" class="chip ${extra}" data-${d[0]}="${esc(d[1])}">${esc(t)}</button>`;
+  if (!G.cur) box.innerHTML = `<div class="gq">현재 통신사를 알려주세요</div><div class="chips">${CARRIERS.map(c => chip(c, ["cur", c])).join("")}</div>`;
+  else if (!G.target) {
+    const same = CARRIERS.slice(0, 3).includes(G.cur) ? chip(G.cur + " (기변)", ["target", G.cur]) : "";
+    box.innerHTML = `<div class="gq">보시는 통신사는요?</div><div class="chips">${same}${CARRIERS.slice(0, 3).filter(c => c !== G.cur).map(c => chip(c, ["target", c])).join("")}${chip("상관없음", ["target", "ANY"])}</div>
+      <div class="gh">상관없음은 모든 통신사를 한 번에 비교해 드려요</div>`;
+  } else {
+    const t = G.target === "ANY" ? "상관없음(전체 비교)" : G.target;
+    box.innerHTML = `<div class="gq">궁금한 기기를 물어보세요</div><div class="gsum">현재 <b>${esc(G.cur)}</b> · 보시는 <b>${esc(t)}</b></div>
+      <div class="chips">${["폴드8 보여줘", "S26 시리즈 보여줘", "아이폰18 프로 가격 알려줘"].map(q => chip(q, ["q", q])).join("")}</div>`;
+  }
+  $("gForm").style.display = G.target ? "flex" : "none"; $("gMode").style.display = G.lastRows.length ? "flex" : "none";
+}
+function rowType(it) {
+  if (G.forced) return G.forced;
+  return it.c === G.cur ? "change" : "move"; // 같은 통신사면 기기변경, 다른 통신사면 번호이동
+}
+function showCards(rows, forcedType) {
+  G.lastRows = rows; G.forced = forcedType || null; renderCards();
+}
+function renderCards() {
+  const rows = G.lastRows.slice().sort((a, b) => a.m.localeCompare(b.m, "ko") || a.c.localeCompare(b.c));
+  cardsEl.innerHTML = rows.slice(0, 24).map(it => {
+    const t = rowType(it), ch = t === "change", bc = it.c === "LG U+" ? "LG" : it.c, lab = ch ? "기기변경" : "번호이동", sel = G.mode === "선약";
+    const val = (sel ? (ch ? it.changeSel : it.moveSel) : (ch ? it.change : it.move)) || "-";
+    const no = ch ? it.changeNo : it.moveNo, chk0 = ch ? it.check_change : it.check_move, chk = chk0 && (guideMap[chk0] || chk0);
+    return `<div class="card" data-t="${esc(it.c + " " + it.m + " " + lab)}"><div class="ctop"><span class="cs">${lab}</span><span class="badge ${bc}">${esc(it.c)}</span></div>
+      <div class="cm">${esc(it.m)}</div><div class="cp">${esc(val)}</div>
+      <div class="cs">${esc(it.plan)}${!sel && no ? "<br>부가 안 하시면 " + esc(no) : ""}${chk ? "<br>먼저 확인: " + esc(chk) : ""}${it.status ? "<br>" + esc(it.status) : ""}<br>기준일 ${esc(dataDate)}</div></div>`;
+  }).join("") + (rows.length ? `<div class="card foot">${linkify(footerText)}</div>` : "");
+  renderSteps();
+}
+async function guideAsk(text) {
+  const q = text.replace(/보여줘|알려줘|가격|시리즈|얼마(야|예요)?|\\?/g, "").trim(); if (!q) return;
+  if (stale()) { cardsEl.innerHTML = `<div class="card">오늘 금액이 아직 안 올라왔어요. 직원에게 확인해 주세요.</div>`; return; }
+  const carrier = G.target && G.target !== "ANY" ? G.target : "";
+  const rows = await search(q, carrier);
+  if (!rows.length) { cardsEl.innerHTML = `<div class="card">"${esc(q)}"은(는) 오늘 표에 안 보여요. 확인 후 바로 알려 드리겠습니다.</div>`; G.lastRows = []; renderSteps(); return; }
+  showCards(rows, null);
+  if (ws?.readyState === 1 && ready) ws.send(JSON.stringify({ realtimeInput: { text: `손님이 화면에서 현재 통신사 ${G.cur}, 보시는 통신사 ${G.target === "ANY" ? "상관없음" : G.target}로 고르고 "${q}"를 물어봤어요. 화면에 카드가 떠 있으니 짧게 안내해 주세요.` } }));
+}
+$("gSteps").addEventListener("click", e => {
+  const b = e.target.closest(".chip"); if (!b) return;
+  if (b.dataset.cur) { G.cur = b.dataset.cur; G.target = ""; }
+  else if (b.dataset.target) G.target = b.dataset.target;
+  else if (b.dataset.q) { guideAsk(b.dataset.q); return; }
+  renderSteps();
+});
+$("gForm").addEventListener("submit", e => { e.preventDefault(); const i = $("gInput"); guideAsk(i.value); i.value = ""; });
+$("gReset").onclick = () => { G.cur = ""; G.target = ""; G.lastRows = []; G.forced = null; cardsEl.innerHTML = ""; renderSteps(); };
+document.querySelectorAll("#gMode button").forEach(b => b.onclick = () => { G.mode = b.dataset.m; document.querySelectorAll("#gMode button").forEach(x => x.classList.toggle("on", x === b)); renderCards(); });
+renderSteps();
+
 showAsof();
 goBtn.onclick = () => active ? stop() : start();
 </script>
