@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>똥값이 · 폰값똥값 음성 안내</title>
+<title>똥값이 v3 · 폰값똥값</title>
 <style>
   :root {
     --body-bg: #0f5143;
@@ -89,11 +89,7 @@
   @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
   @keyframes pulseFast { 0%, 100% { opacity: 1; transform: scale(1.2); } 50% { opacity: 0.5; transform: scale(0.9); } }
 
-  .top-actions {
-    display: flex;
-    gap: 6px;
-    align-items: center;
-  }
+  .top-actions { display: flex; gap: 6px; align-items: center; }
 
   .mini-btn {
     border: 1px solid rgba(255,255,255,0.22);
@@ -115,64 +111,71 @@
   .screen {
     background: var(--screen-bg);
     border-radius: 22px;
-    padding: 18px 14px 16px;
+    padding: 16px 14px 16px;
     display: flex;
     flex-direction: column;
-    gap: 13px;
+    gap: 12px;
   }
 
   .stage {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 10px;
+    gap: 9px;
   }
 
   .face-wrap {
-    width: 210px;
-    height: 168px;
+    width: 220px;
+    height: 176px;
     position: relative;
     cursor: pointer;
     user-select: none;
-    animation: floaty 3.2s ease-in-out infinite;
+    animation: floaty 3s ease-in-out infinite;
+    transition: transform 0.2s;
   }
 
-  @keyframes floaty {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-4px); }
-  }
+  .face-wrap.mood-happy { animation: bounce 0.7s ease-in-out infinite alternate; }
+  .face-wrap.mood-wow { animation: pop 0.45s ease-out 1; }
+  .face-wrap.mood-think { animation: tilt 1.8s ease-in-out infinite alternate; }
+
+  @keyframes floaty { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+  @keyframes bounce { 0% { transform: translateY(0) scale(1); } 100% { transform: translateY(-6px) scale(1.03); } }
+  @keyframes pop { 0% { transform: scale(0.92); } 60% { transform: scale(1.07); } 100% { transform: scale(1); } }
+  @keyframes tilt { 0% { transform: rotate(-2.5deg); } 100% { transform: rotate(2.5deg); } }
 
   .eye-group {
     transform-origin: center;
     transform-box: fill-box;
-    animation: blink 4.4s infinite;
+    animation: blink 4.2s infinite;
   }
+  @keyframes blink { 0%, 46%, 50%, 96%, 100% { transform: scaleY(1); } 48%, 98% { transform: scaleY(0.08); } }
 
-  @keyframes blink {
-    0%, 46%, 50%, 96%, 100% { transform: scaleY(1); }
-    48%, 98% { transform: scaleY(0.08); }
-  }
+  /* Mood layers */
+  .face-wrap .m-layer { opacity: 0; transition: opacity 0.15s; }
+  .face-wrap.mood-idle .m-idle,
+  .face-wrap.mood-happy .m-happy,
+  .face-wrap.mood-think .m-think,
+  .face-wrap.mood-wow .m-wow,
+  .face-wrap.mood-wink .m-wink { opacity: 1; }
 
-  .face-wrap.talking .mouth-idle { opacity: 0; }
-  .face-wrap.talking .mouth-talk { opacity: 1; animation: talk 0.22s infinite alternate; transform-box: fill-box; transform-origin: center; }
+  .face-wrap.mood-happy .cheek,
+  .face-wrap.mood-wink .cheek { opacity: 0.95; }
+
+  /* Talking mouth override */
+  .face-wrap.talking .mouth-static { opacity: 0 !important; }
+  .face-wrap.talking .mouth-talk { opacity: 1 !important; animation: talk 0.18s infinite alternate; transform-box: fill-box; transform-origin: center; }
   .face-wrap:not(.talking) .mouth-talk { opacity: 0; }
-
-  .face-wrap.happy .eye-normal { opacity: 0; }
-  .face-wrap.happy .eye-happy { opacity: 1; }
-  .face-wrap:not(.happy) .eye-happy { opacity: 0; }
 
   .face-wrap.listening .listen-ring { opacity: 1; animation: ring 1.1s infinite ease-out; transform-origin: center; transform-box: fill-box; }
   .face-wrap:not(.listening) .listen-ring { opacity: 0; }
 
-  @keyframes talk {
-    0% { transform: scaleY(0.42) scaleX(0.92); }
-    100% { transform: scaleY(1.25) scaleX(1.08); }
-  }
+  .think-dot { animation: tdot 1.2s infinite; }
+  .think-dot:nth-child(2) { animation-delay: 0.2s; }
+  .think-dot:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes tdot { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
 
-  @keyframes ring {
-    0% { transform: scale(0.92); opacity: 0.75; }
-    100% { transform: scale(1.16); opacity: 0; }
-  }
+  @keyframes talk { 0% { transform: scaleY(0.45) scaleX(0.92); } 100% { transform: scaleY(1.25) scaleX(1.08); } }
+  @keyframes ring { 0% { transform: scale(0.92); opacity: 0.78; } 100% { transform: scale(1.16); opacity: 0; } }
 
   .bubble {
     width: 100%;
@@ -182,7 +185,7 @@
     padding: 14px 16px;
     font-size: 16.5px;
     line-height: 1.5;
-    min-height: 62px;
+    min-height: 64px;
     white-space: pre-line;
     box-shadow: 0 3px 0 #e6e1cf;
   }
@@ -194,11 +197,16 @@
     text-align: center;
   }
 
-  .mic-row {
-    display: flex;
-    gap: 8px;
-    width: 100%;
+  .mood-pill {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--body-bg);
+    background: #e3ece7;
+    padding: 3px 9px;
+    border-radius: 999px;
   }
+
+  .mic-row { display: flex; gap: 8px; width: 100%; }
 
   .mic-btn {
     flex: 1;
@@ -212,16 +220,9 @@
     cursor: pointer;
     min-height: 54px;
     box-shadow: 0 4px 0 var(--body-dark);
-    transition: transform 0.1s;
   }
-
   .mic-btn:active { transform: translateY(2px); }
-
-  .mic-btn.listening {
-    background: var(--mic-red);
-    color: #fff;
-    box-shadow: 0 4px 0 #9f2525;
-  }
+  .mic-btn.listening { background: var(--mic-red); color: #fff; box-shadow: 0 4px 0 #9f2525; }
 
   .stop-btn {
     border: 2px solid var(--line);
@@ -235,12 +236,7 @@
     min-height: 54px;
   }
 
-  .quick-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 7px;
-  }
-
+  .quick-row { display: flex; flex-wrap: wrap; gap: 7px; }
   .qbtn {
     border: none;
     background: var(--chip-bg);
@@ -252,14 +248,9 @@
     min-height: 42px;
     cursor: pointer;
   }
-
   .qbtn:active { background: var(--accent); }
 
-  .ask-bar {
-    display: flex;
-    gap: 7px;
-  }
-
+  .ask-bar { display: flex; gap: 7px; }
   .ask-bar input {
     flex: 1;
     min-width: 0;
@@ -270,7 +261,6 @@
     background: #fff;
     min-height: 45px;
   }
-
   .ask-bar button {
     border: none;
     background: var(--body-bg);
@@ -284,21 +274,8 @@
     white-space: nowrap;
   }
 
-  .controls {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 7px;
-    justify-content: space-between;
-  }
-
-  .seg {
-    display: inline-flex;
-    background: #e9e4d3;
-    border-radius: 11px;
-    padding: 3px;
-    gap: 2px;
-  }
-
+  .controls { display: flex; flex-wrap: wrap; gap: 7px; justify-content: space-between; }
+  .seg { display: inline-flex; background: #e9e4d3; border-radius: 11px; padding: 3px; gap: 2px; }
   .seg button {
     border: none;
     background: transparent;
@@ -310,21 +287,10 @@
     cursor: pointer;
     min-height: 36px;
   }
+  .seg button.active { background: var(--body-bg); color: #fff; }
 
-  .seg button.active {
-    background: var(--body-bg);
-    color: #fff;
-  }
-
-  .cards {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 8px;
-  }
-
-  @media (min-width: 600px) {
-    .cards { grid-template-columns: 1fr 1fr; }
-  }
+  .cards { display: grid; grid-template-columns: 1fr; gap: 8px; }
+  @media (min-width: 600px) { .cards { grid-template-columns: 1fr 1fr; } }
 
   .pcard {
     background: #fff;
@@ -333,25 +299,11 @@
     padding: 11px 12px;
     cursor: pointer;
   }
-
-  .pcard-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 4px;
-  }
-
-  .badge {
-    font-size: 11px;
-    font-weight: 800;
-    padding: 2px 7px;
-    border-radius: 6px;
-    color: #fff;
-  }
+  .pcard-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+  .badge { font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 6px; color: #fff; }
   .badge.SKT { background: var(--skt); }
   .badge.KT { background: var(--kt); }
   .badge.LG { background: var(--lg); }
-
   .model-name { font-weight: 700; font-size: 14.5px; }
   .price-main { font-weight: 900; font-size: 18px; color: var(--body-bg); margin: 3px 0; }
   .plan-note { font-size: 12px; color: var(--muted); }
@@ -366,23 +318,16 @@
     gap: 8px;
     flex-direction: column;
   }
-
   .settings-panel.open { display: flex; }
-
-  .settings-panel input {
+  .settings-panel input, .settings-panel select {
     width: 100%;
     padding: 9px 10px;
     border: 1.5px solid var(--line);
     border-radius: 10px;
     font-size: 13px;
+    background: #fff;
   }
-
-  .settings-row {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-    align-items: center;
-  }
+  .settings-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
   .notice {
     background: #f3efdf;
@@ -397,55 +342,112 @@
 <body>
   <div class="device">
     <div class="top-bezel">
-      <div class="brand"><span class="live-dot" id="liveDot"></span>똥값이 · 폰값똥값</div>
+      <div class="brand"><span class="live-dot" id="liveDot"></span>똥값이 v3 · 폰값똥값</div>
       <div class="top-actions">
         <button class="mini-btn" id="loopBtn" type="button">연속듣기 OFF</button>
-        <button class="mini-btn" id="voiceBtn" type="button">소리 ON</button>
+        <button class="mini-btn active" id="voiceBtn" type="button">소리 ON</button>
         <button class="mini-btn" id="cfgBtn" type="button">⚙️</button>
       </div>
     </div>
 
     <div class="screen">
       <div class="settings-panel" id="settingsPanel">
-        <strong>AI 연결 설정 (선택 · 이 폰에만 저장돼요)</strong>
-        <span style="color:#5a6a64">비워 두면 아래 내장 시세표로 무료·즉시 답변해요. Gemini API 키를 넣으면 자연어 질문도 더 똑똑하게 답해 드려요.</span>
+        <strong>AI 자연스러운 목소리 설정 (이 폰에만 저장)</strong>
+        <span style="color:#5a6a64">Gemini API 키를 넣으면 ① 자연어·잡담 응대 + ② 감정 담긴 AI 성우 목소리로 말해요! (키가 없으면 기본 TTS + 시세표 모드로 무료 동작)</span>
         <input id="apiKeyInput" type="password" placeholder="Gemini API 키 (AIza...)">
+        <select id="voiceNameSel">
+          <option value="Kore">목소리: Kore (밝고 또렷한 톤)</option>
+          <option value="Puck">목소리: Puck (귀엽고 활기찬 톤)</option>
+          <option value="Aoede">목소리: Aoede (따뜻하고 친절한 톤)</option>
+        </select>
+        <select id="aiVoiceToggle">
+          <option value="on">Gemini AI 감정 목소리 사용 (추천 · 소액 한도 사용)</option>
+          <option value="off">폰 기본 TTS만 사용 (빠름 · 무료)</option>
+        </select>
         <div class="settings-row">
-          <button type="button" class="qbtn" id="saveKeyBtn" style="background:#0f5143;color:#ffd84d;">키 저장</button>
+          <button type="button" class="qbtn" id="saveKeyBtn" style="background:#0f5143;color:#ffd84d;">저장</button>
           <button type="button" class="qbtn" id="clearKeyBtn">키 지우기</button>
           <span id="keyStatus" style="color:#5a6a64;font-weight:700;"></span>
         </div>
       </div>
 
       <div class="stage">
-        <div class="face-wrap" id="faceWrap" aria-label="똥값이 얼굴">
+        <div class="face-wrap mood-idle" id="faceWrap" aria-label="똥값이 얼굴">
           <svg viewBox="0 0 240 192" width="100%" height="100%">
             <rect class="listen-ring" x="26" y="64" width="188" height="114" rx="44" fill="none" stroke="#ff5b5b" stroke-width="6"/>
+            <!-- Sprout -->
             <path d="M120 30 C120 16, 104 8, 94 18 C90 26, 106 32, 120 30 Z" fill="#50c878"/>
             <path d="M120 30 C122 14, 140 8, 148 20 C150 28, 134 34, 120 30 Z" fill="#2ea861"/>
             <rect x="117" y="27" width="6" height="13" rx="3" fill="#207a49"/>
+            <!-- Cap -->
             <path d="M40 80 C40 40, 200 40, 200 80 Z" fill="#0f5143"/>
             <rect x="32" y="74" width="176" height="16" rx="8" fill="#ffd84d"/>
+            <!-- Wow sparkle -->
+            <g class="m-layer m-wow" fill="#ffd84d">
+              <path d="M206 54 L209 62 L217 65 L209 68 L206 76 L203 68 L195 65 L203 62 Z"/>
+              <path d="M36 48 L38 54 L44 56 L38 58 L36 64 L34 58 L28 56 L34 54 Z"/>
+            </g>
+            <!-- Thinking dots -->
+            <g class="m-layer m-think" fill="#ffd84d">
+              <circle class="think-dot" cx="196" cy="54" r="4"/>
+              <circle class="think-dot" cx="209" cy="46" r="5.5"/>
+              <circle class="think-dot" cx="222" cy="36" r="7"/>
+            </g>
+            <!-- Face body -->
             <rect x="38" y="82" width="164" height="90" rx="36" fill="#fffdf7" stroke="#0f5143" stroke-width="5"/>
-            <ellipse cx="70" cy="136" rx="12" ry="7" fill="#ffb8a8" opacity="0.72"/>
-            <ellipse cx="170" cy="136" rx="12" ry="7" fill="#ffb8a8" opacity="0.72"/>
-            <g class="eye-normal eye-group">
+            <ellipse class="cheek" cx="70" cy="136" rx="12" ry="7" fill="#ffb8a8" opacity="0.68"/>
+            <ellipse class="cheek" cx="170" cy="136" rx="12" ry="7" fill="#ffb8a8" opacity="0.68"/>
+
+            <!-- IDLE eyes -->
+            <g class="m-layer m-idle eye-group">
               <ellipse cx="90" cy="118" rx="9.5" ry="13" fill="#17231f"/>
               <circle cx="93" cy="113" r="3.4" fill="#fff"/>
               <ellipse cx="150" cy="118" rx="9.5" ry="13" fill="#17231f"/>
               <circle cx="153" cy="113" r="3.4" fill="#fff"/>
             </g>
-            <g class="eye-happy">
-              <path d="M79 120 Q90 104 101 120" fill="none" stroke="#17231f" stroke-width="5.5" stroke-linecap="round"/>
-              <path d="M139 120 Q150 104 161 120" fill="none" stroke="#17231f" stroke-width="5.5" stroke-linecap="round"/>
+            <!-- HAPPY eyes -->
+            <g class="m-layer m-happy">
+              <path d="M78 121 Q90 103 102 121" fill="none" stroke="#17231f" stroke-width="5.8" stroke-linecap="round"/>
+              <path d="M138 121 Q150 103 162 121" fill="none" stroke="#17231f" stroke-width="5.8" stroke-linecap="round"/>
             </g>
-            <path class="mouth-idle" d="M107 142 Q120 152 133 142" fill="none" stroke="#17231f" stroke-width="4.5" stroke-linecap="round"/>
+            <!-- THINK eyes -->
+            <g class="m-layer m-think">
+              <ellipse cx="90" cy="114" rx="8.5" ry="10.5" fill="#17231f"/>
+              <circle cx="93" cy="110" r="2.8" fill="#fff"/>
+              <ellipse cx="150" cy="114" rx="8.5" ry="10.5" fill="#17231f"/>
+              <circle cx="153" cy="110" r="2.8" fill="#fff"/>
+              <path d="M79 98 Q90 94 99 99" fill="none" stroke="#17231f" stroke-width="3.5" stroke-linecap="round"/>
+              <path d="M141 101 Q150 94 161 98" fill="none" stroke="#17231f" stroke-width="3.5" stroke-linecap="round"/>
+            </g>
+            <!-- WOW eyes -->
+            <g class="m-layer m-wow">
+              <circle cx="90" cy="118" r="12.5" fill="#17231f"/>
+              <circle cx="94" cy="113" r="4.2" fill="#fff"/>
+              <circle cx="150" cy="118" r="12.5" fill="#17231f"/>
+              <circle cx="154" cy="113" r="4.2" fill="#fff"/>
+            </g>
+            <!-- WINK eyes -->
+            <g class="m-layer m-wink">
+              <ellipse cx="90" cy="118" rx="9.5" ry="13" fill="#17231f"/>
+              <circle cx="93" cy="113" r="3.4" fill="#fff"/>
+              <path d="M138 119 Q150 107 162 119" fill="none" stroke="#17231f" stroke-width="5.8" stroke-linecap="round"/>
+            </g>
+
+            <!-- Mouths -->
+            <path class="m-layer m-idle mouth-static" d="M107 142 Q120 152 133 142" fill="none" stroke="#17231f" stroke-width="4.5" stroke-linecap="round"/>
+            <path class="m-layer m-happy mouth-static" d="M103 139 Q120 157 137 139" fill="none" stroke="#17231f" stroke-width="4.8" stroke-linecap="round"/>
+            <path class="m-layer m-think mouth-static" d="M111 144 Q120 140 129 144" fill="none" stroke="#17231f" stroke-width="4.2" stroke-linecap="round"/>
+            <circle class="m-layer m-wow mouth-static" cx="120" cy="146" r="8.5" fill="#d95d5d" stroke="#17231f" stroke-width="3.2"/>
+            <path class="m-layer m-wink mouth-static" d="M106 143 Q123 153 135 137" fill="none" stroke="#17231f" stroke-width="4.6" stroke-linecap="round"/>
+
+            <!-- Talking mouth -->
             <ellipse class="mouth-talk" cx="120" cy="145" rx="12" ry="9" fill="#d95d5d" stroke="#17231f" stroke-width="3.5"/>
           </svg>
         </div>
 
-        <div class="bubble" id="bubble">안녕하세요, 폰값똥값 똥값이예요!
-아래 「말 걸기」 버튼을 누르고 궁금하신 기종을 말씀해 주세요.</div>
+        <span class="mood-pill" id="moodPill">기분: 반가움 😊</span>
+        <div class="bubble" id="bubble">어~ 어서 오세요! 폰값똥값 똥값이예요 😊
+아래 「말 걸기」 누르시고 오늘 궁금하신 기종 편하게 물어보세요!</div>
         <div class="heard-line" id="heardLine"></div>
 
         <div class="mic-row">
@@ -455,17 +457,17 @@
       </div>
 
       <div class="quick-row">
-        <button class="qbtn" data-q="갤럭시 S26">갤럭시 S26</button>
-        <button class="qbtn" data-q="S26 Ultra">S26 Ultra</button>
-        <button class="qbtn" data-q="Z 플립8">Z 플립8</button>
-        <button class="qbtn" data-q="아이폰 18 Pro">아이폰 18 Pro</button>
-        <button class="qbtn" data-q="버디5">효도·입문폰</button>
+        <button class="qbtn" data-q="오늘 s26 얼마야">갤럭시 S26</button>
+        <button class="qbtn" data-q="S26 Ultra 알려줘">S26 Ultra</button>
+        <button class="qbtn" data-q="Z 플립8 얼마야">Z 플립8</button>
+        <button class="qbtn" data-q="아이폰 18 프로 얼마야">아이폰 18 Pro</button>
+        <button class="qbtn" data-q="효도폰 추천해줘">효도·입문폰</button>
         <button class="qbtn" data-q="결제와 신분증">결제·서류</button>
         <button class="qbtn" data-q="가입제한 해지">가입제한</button>
       </div>
 
       <form class="ask-bar" id="askForm">
-        <input id="askInput" type="text" placeholder="직접 입력도 가능해요 (예: 아이폰 18 프로 번호이동)">
+        <input id="askInput" type="text" placeholder="예: 오늘 s26 얼마야, 아이폰 18 프로 기변">
         <button type="submit">질문</button>
       </form>
 
@@ -488,7 +490,7 @@
         · 기준: 2026-12-26(토) 12:00 · 오후 6시까지 방문·상담 시작 · 오후 7시 개통분까지.<br>
         · 기기값은 부가·보험 포함 기준이며, 24개월 약정 · 할부 수수료 연 5.9% · 유심 8,800원 별도.<br>
         · 기기값은 할부 또는 통신사 일시불 결제 (공주페이·매장 카드단말기 불가).<br>
-        · 손님 이름·전화번호·생년월일·신분증 정보는 이 화면에 말하거나 입력하지 마세요.
+        · 손님 이름·전화번호·생년월일·신분증 정보는 말하거나 입력하지 마세요.
       </div>
     </div>
   </div>
@@ -524,6 +526,14 @@ const ITEMS = [
   { c: "LG U+", m: "갤럭시 버디5 128G", plan: "데이터플랜 9GB · 월 47,000원", move: "기기값 없음 + 매장 지원 25만원", change: "1만원", extra: "V컬러링+벨링 +4, 폰교체 패스 +5, sam+구글 원 +4, 인터넷 미결합 +1", date: "요금제·회선/반환 2027-06-25" }
 ];
 
+const MOOD_LABEL = {
+  idle: "기분: 대기 중 🙂",
+  happy: "기분: 신남 😊",
+  think: "기분: 고민 중 🤔",
+  wow: "기분: 반짝 놀람 ✨",
+  wink: "기분: 윙크 😉"
+};
+
 let curCarrier = "ALL";
 let curType = "move";
 let curQuery = "";
@@ -531,9 +541,11 @@ let soundOn = true;
 let loopMode = false;
 let isListening = false;
 let recognition = null;
+let currentAudio = null;
 let fallbackTalkTimer = null;
 
 const faceWrap = document.getElementById("faceWrap");
+const moodPill = document.getElementById("moodPill");
 const liveDot = document.getElementById("liveDot");
 const bubble = document.getElementById("bubble");
 const heardLine = document.getElementById("heardLine");
@@ -544,14 +556,30 @@ const voiceBtn = document.getElementById("voiceBtn");
 const cfgBtn = document.getElementById("cfgBtn");
 const settingsPanel = document.getElementById("settingsPanel");
 const apiKeyInput = document.getElementById("apiKeyInput");
+const voiceNameSel = document.getElementById("voiceNameSel");
+const aiVoiceToggle = document.getElementById("aiVoiceToggle");
 const keyStatus = document.getElementById("keyStatus");
 const cardsEl = document.getElementById("cards");
 const askForm = document.getElementById("askForm");
 const askInput = document.getElementById("askInput");
 
-const savedKey = localStorage.getItem("ddonggap_gemini_key") || "";
-apiKeyInput.value = savedKey;
-keyStatus.textContent = savedKey ? "키 저장됨 (AI 연결)" : "내장 시세표 모드";
+apiKeyInput.value = localStorage.getItem("ddonggap_gemini_key") || "";
+voiceNameSel.value = localStorage.getItem("ddonggap_voice_name") || "Kore";
+aiVoiceToggle.value = localStorage.getItem("ddonggap_ai_voice") || "on";
+updateKeyStatus();
+
+function updateKeyStatus() {
+  const has = !!localStorage.getItem("ddonggap_gemini_key");
+  keyStatus.textContent = has
+    ? (aiVoiceToggle.value === "on" ? "AI 감정 목소리 ON" : "AI 대화 + 기본 TTS")
+    : "내장 시세표 모드 (무료)";
+}
+
+function setMood(mood) {
+  faceWrap.classList.remove("mood-idle", "mood-happy", "mood-think", "mood-wow", "mood-wink");
+  faceWrap.classList.add("mood-" + (MOOD_LABEL[mood] ? mood : "idle"));
+  moodPill.textContent = MOOD_LABEL[mood] || MOOD_LABEL.idle;
+}
 
 function norm(s) {
   return s.toLowerCase()
@@ -565,46 +593,172 @@ function norm(s) {
     .replace(/에스이십육/g, "s26");
 }
 
-function speak(text, happy = true) {
-  bubble.textContent = text;
-  faceWrap.classList.toggle("happy", happy);
+function pcmToWavBlob(base64Pcm, sampleRate = 24000) {
+  const bin = atob(base64Pcm);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  const buf = new ArrayBuffer(44 + bytes.length);
+  const view = new DataView(buf);
+  const writeStr = (off, str) => { for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i)); };
+  writeStr(0, "RIFF");
+  view.setUint32(4, 36 + bytes.length, true);
+  writeStr(8, "WAVE");
+  writeStr(12, "fmt ");
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, 1, true);
+  view.setUint32(24, sampleRate, true);
+  view.setUint32(28, sampleRate * 2, true);
+  view.setUint16(32, 2, true);
+  view.setUint16(34, 16, true);
+  writeStr(36, "data");
+  view.setUint32(40, bytes.length, true);
+  new Uint8Array(buf, 44).set(bytes);
+  return new Blob([buf], { type: "audio/wav" });
+}
 
-  if (!soundOn || !("speechSynthesis" in window)) {
+function stopAudio() {
+  if (currentAudio) {
+    try { currentAudio.pause(); } catch (_) {}
+    currentAudio = null;
+  }
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  faceWrap.classList.remove("talking");
+}
+
+async function speakGeminiTTS(text, mood) {
+  const key = localStorage.getItem("ddonggap_gemini_key") || "";
+  if (!key || aiVoiceToggle.value !== "on") return false;
+  const moodHint = {
+    happy: "밝고 신난 목소리로, 웃음이 살짝 묻어나게",
+    wow: "오~ 하고 반짝 놀라며 반갑게",
+    wink: "살짝 능청스럽고 친근하게",
+    think: "차분하고 다정하게 설명하듯이",
+    idle: "친근하고 따뜻하게"
+  }[mood] || "친근하고 밝게";
+
+  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(key)}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      contents: [{ parts: [{ text: `${moodHint} 말해 주세요: ${text}` }] }],
+      generationConfig: {
+        responseModalities: ["AUDIO"],
+        speechConfig: {
+          voiceConfig: { prebuiltVoiceConfig: { voiceName: voiceNameSel.value || "Kore" } }
+        }
+      }
+    })
+  });
+  if (!res.ok) return false;
+  const data = await res.json();
+  const inline = data?.candidates?.[0]?.content?.parts?.[0]?.inlineData;
+  if (!inline?.data) return false;
+
+  const wav = pcmToWavBlob(inline.data, 24000);
+  const url = URL.createObjectURL(wav);
+  currentAudio = new Audio(url);
+  currentAudio.onplay = () => faceWrap.classList.add("talking");
+  currentAudio.onended = () => {
+    faceWrap.classList.remove("talking");
+    URL.revokeObjectURL(url);
+    currentAudio = null;
+    if (loopMode && !isListening) setTimeout(startListening, 350);
+  };
+  currentAudio.onerror = () => {
+    faceWrap.classList.remove("talking");
+    URL.revokeObjectURL(url);
+  };
+  await currentAudio.play();
+  return true;
+}
+
+async function speak(text, mood = "happy") {
+  bubble.textContent = text;
+  setMood(mood);
+  stopAudio();
+
+  if (!soundOn) {
     faceWrap.classList.add("talking");
     clearTimeout(fallbackTalkTimer);
-    fallbackTalkTimer = setTimeout(() => faceWrap.classList.remove("talking"), 1800);
+    fallbackTalkTimer = setTimeout(() => faceWrap.classList.remove("talking"), 1600);
     return;
   }
 
-  window.speechSynthesis.cancel();
+  try {
+    const ok = await speakGeminiTTS(text, mood);
+    if (ok) return;
+  } catch (_) {}
+
+  // Fallback to browser TTS
+  if (!("speechSynthesis" in window)) return;
   const u = new SpeechSynthesisUtterance(text.replace(/\n+/g, ". "));
   u.lang = "ko-KR";
-  u.rate = 1.03;
-  u.pitch = 1.1;
-
+  u.rate = 1.04;
+  u.pitch = mood === "wow" ? 1.2 : mood === "happy" ? 1.15 : 1.08;
   u.onstart = () => faceWrap.classList.add("talking");
   u.onend = () => {
     faceWrap.classList.remove("talking");
     if (loopMode && !isListening) setTimeout(startListening, 350);
   };
   u.onerror = () => faceWrap.classList.remove("talking");
-
   window.speechSynthesis.speak(u);
 }
 
-function render() {
-  const q = norm(curQuery);
-  const filtered = ITEMS.filter(it => {
-    if (curCarrier !== "ALL" && it.c !== curCarrier) return false;
-    if (!q) return true;
-    return norm(it.c + " " + it.m + " " + it.plan).includes(q);
-  });
+function findMatches(raw, carrierFilter) {
+  const nq = norm(raw);
+  const pool = ITEMS.filter(it => carrierFilter === "ALL" || it.c === carrierFilter);
+  const checks = [
+    ["s26ultra", /s\s*26\s*(ultra|울트라)|26\s*울트라/i],
+    ["s26+", /s\s*26\s*(\+|플러스)/i],
+    ["s26", /s\s*26/i],
+    ["폴드8ultra", /(폴드|fold)\s*8\s*(ultra|울트라)/i],
+    ["폴드8", /(폴드|fold)\s*8/i],
+    ["플립8", /(플립|flip)\s*8/i],
+    ["아이폰18promax", /(아이폰|iphone)\s*18\s*(pro\s*max|프로\s*맥스|프맥)/i],
+    ["아이폰18pro", /(아이폰|iphone)\s*18\s*(pro|프로)/i],
+    ["아이폰18", /(아이폰|iphone)\s*18/i],
+    ["버디5", /버디\s*5|효도|입문/i],
+    ["a17", /a\s*17|에이\s*17/i],
+  ];
+  for (const [key, rx] of checks) {
+    if (rx.test(raw) || rx.test(nq)) {
+      if (key === "버디5") return { hits: pool.filter(it => it.m.includes("버디5") || it.m.includes("A17")), label: "효도·입문폰" };
+      if (key === "s26") return { hits: pool.filter(it => it.m.includes("S26 256G")), label: "갤럭시 S26" };
+      if (key === "s26+") return { hits: pool.filter(it => it.m.includes("S26+")), label: "갤럭시 S26+" };
+      if (key === "s26ultra") return { hits: pool.filter(it => it.m.includes("S26 Ultra")), label: "갤럭시 S26 Ultra" };
+      if (key === "폴드8ultra") return { hits: pool.filter(it => it.m.includes("폴드8 Ultra")), label: "Z 폴드8 Ultra" };
+      if (key === "폴드8") return { hits: pool.filter(it => it.m.includes("폴드8 256G")), label: "Z 폴드8" };
+      if (key === "플립8") return { hits: pool.filter(it => it.m.includes("플립8")), label: "Z 플립8" };
+      if (key === "아이폰18promax") return { hits: pool.filter(it => it.m.includes("18 Pro Max")), label: "아이폰 18 Pro Max" };
+      if (key === "아이폰18pro") return { hits: pool.filter(it => it.m.includes("18 Pro 256G")), label: "아이폰 18 Pro" };
+      if (key === "아이폰18") return { hits: pool.filter(it => it.m.includes("아이폰 18")), label: "아이폰 18" };
+      if (key === "a17") return { hits: pool.filter(it => it.m.includes("A17")), label: "갤럭시 A17" };
+    }
+  }
+  const stripped = norm(
+    raw.replace(/오늘|지금|혹시|여기|매장|기기변경|기변|번호이동|번이|skt|에스케이|kt|케이티|lg\s*u\+|lg|엘지|유플|얼마예요|얼마야|얼마|가격|시세|알려줘|보여줘|궁금해요|있어요|좀|어때요|추천|해줘/gi, "")
+  );
+  if (!stripped) return { hits: pool, label: carrierFilter === "ALL" ? "오늘 전체 기종" : carrierFilter };
+  return { hits: pool.filter(it => norm(it.c + " " + it.m + " " + it.plan).includes(stripped)), label: raw };
+}
 
+function render(forcedHits = null) {
+  let filtered;
+  if (forcedHits) {
+    filtered = forcedHits;
+  } else {
+    const q = norm(curQuery);
+    filtered = ITEMS.filter(it => {
+      if (curCarrier !== "ALL" && it.c !== curCarrier) return false;
+      if (!q) return true;
+      return norm(it.c + " " + it.m + " " + it.plan).includes(q);
+    });
+  }
   if (filtered.length === 0) {
     cardsEl.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:16px;color:#5a6a64;">표에 없는 기종이에요. 직원에게 말씀해 주세요!</div>`;
     return;
   }
-
   cardsEl.innerHTML = filtered.map(it => {
     const val = curType === "move" ? it.move : it.change;
     const label = curType === "move" ? "번호이동" : "기기변경";
@@ -631,12 +785,13 @@ async function askGemini(question) {
   const key = localStorage.getItem("ddonggap_gemini_key") || "";
   if (!key) return null;
 
-  const sys = `너는 휴대폰 매장 '폰값똥값' 카운터 마스코트 '똥값이'야.
-항상 합니다·하세요체로 짧게(2~3문장), 친절하고 밝게 대답해.
+  const sys = `너는 공주 휴대폰 매장 '폰값똥값' 카운터 마스코트 '똥값이'야.
+성격은 밝고 귀엽고 살짝 능청스러우면서 손님께 예의 바른 합니다·하세요체로 2~3문장 짧게 답해.
+반드시 첫 줄에 [HAPPY], [WOW], [WINK], [THINK] 중 현재 감정에 딱 맞는 태그 하나만 붙여 줘.
 절대 쓰면 안 되는 말: 현금, 공짜, 무료(가격 뜻), 최저, 최고, 최대, 1등, 제일, 가장 싸다, 무조건, 기기값 할인, 경쟁 매장 이름, 해지 가능일.
-유지기간 날짜는 "매장 지원 반환 조건이 끝나는 날"이라고만 불러.
-개인정보(이름·전화번호·주민번호·신분증)는 물어보지 마.
-오늘 시세 기준(2026-12-26 12:00, 오후 6시까지 상담 시작, 오후 7시 개통분까지, 24개월 약정·할부수수료 연5.9%·유심 8,800원 별도, 공주페이/매장카드단말기 불가):
+유지기간 날짜는 "매장 지원 반환 조건이 끝나는 날"이라고만 말해.
+이름·전화번호·생년월일·신분증 정보는 절대 묻지 마.
+오늘 시세 기준(2026-12-26 12:00, 오후 6시까지 방문·상담 시작, 오후 7시 개통분까지, 24개월 약정·할부수수료 연 5.9%·유심 8,800원 별도, 공주페이/매장카드단말기 불가):
 ${JSON.stringify(ITEMS)}
 표에 없는 기종이면 금액을 추측하지 말고 "확인 후 바로 알려 드리겠습니다"라고 답해.`;
 
@@ -650,24 +805,30 @@ ${JSON.stringify(ITEMS)}
   });
   if (!res.ok) return null;
   const data = await res.json();
-  return data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || null;
+  const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+  if (!raw) return null;
+  const m = raw.match(/^\[(HAPPY|WOW|WINK|THINK)\]\s*/i);
+  const mood = m ? m[1].toLowerCase() : "happy";
+  const text = raw.replace(/^\[(HAPPY|WOW|WINK|THINK)\]\s*/i, "").trim();
+  return { mood, text };
 }
 
 async function handleQuery(raw) {
   const q = raw.trim();
   if (!q) return;
   heardLine.textContent = `손님: "${q}"`;
+  setMood("think");
 
   if (q.includes("서류") || q.includes("신분증") || q.includes("결제") || q.includes("공주페이") || q.includes("카드")) {
-    speak("기기값은 할부 또는 통신사 일시불로 결제해요. 공주페이와 매장 카드단말기는 사용이 어려워요. 개통하실 때 본인 신분증을 챙겨 주세요!", true);
+    speak("앗, 잘 물어보셨어요! 기기값은 할부나 통신사 일시불로 결제하시고, 공주페이·매장 카드단말기는 사용이 어려워요. 본인 신분증만 꼭 챙겨 주세요!", "wink");
     return;
   }
   if (q.includes("가입제한") || q.includes("엠세이퍼") || q.includes("명의도용")) {
-    speak("가입제한이 켜져 있으면 개통 전에 본인이 직접 해지하셔야 해요. 엠세이퍼나 PASS, 카카오뱅크 앱에서 오전 9시부터 오후 10시까지 가능해요.", true);
+    speak("요거 은근 많이 놓치시거든요! 가입제한이 켜져 있으면 개통 전에 직접 해지하셔야 해요. 엠세이퍼·PASS·카카오뱅크 앱에서 오전 9시~오후 10시 가능해요!", "wow");
     return;
   }
   if (q.includes("영업") || q.includes("시간") || q.includes("휴무")) {
-    speak("오늘은 오후 6시까지 방문 상담을 시작해 주세요. 개통은 오후 7시 개통분까지 진행돼요.", true);
+    speak("오늘은 오후 6시까지 방문·상담 시작해 주시고, 개통은 오후 7시 개통분까지 진행돼요. 편하실 때 들러 주세요!", "happy");
     return;
   }
 
@@ -679,39 +840,33 @@ async function handleQuery(raw) {
   else curCarrier = "ALL";
   syncSeg();
 
-  const cleaned = q
-    .replace(/기기변경|기변|번호이동|번이|skt|에스케이|kt|케이티|lg u\+|lg|엘지|유플|얼마예요|얼마야|얼마|가격|시세|알려줘|보여줘|궁금해요/gi, "")
-    .trim();
+  const matched = findMatches(q, curCarrier);
+  const hits = matched.hits;
+  curQuery = matched.label === "오늘 전체 기종" ? "" : matched.label;
+  render(hits);
 
-  curQuery = cleaned;
-  render();
-
-  const nq = norm(curQuery);
-  const hits = ITEMS.filter(it => (curCarrier === "ALL" || it.c === curCarrier) && (!nq || norm(it.c + " " + it.m).includes(nq)));
-
-  // Try Gemini first if key is saved
   if (localStorage.getItem("ddonggap_gemini_key")) {
-    bubble.textContent = "잠시만요, 시세표 확인하고 있어요…";
+    bubble.textContent = "잠깐만요~ 시세표 딱 펼쳐 볼게요!";
     try {
-      const aiText = await askGemini(q);
-      if (aiText) {
-        speak(aiText, true);
+      const ai = await askGemini(q);
+      if (ai && ai.text) {
+        speak(ai.text, ai.mood);
         return;
       }
     } catch (_) {}
   }
 
   if (hits.length === 0) {
-    speak(`"${q}" 기종은 오늘 표에 없어요. 직원에게 말씀해 주시면 확인 후 바로 알려 드리겠습니다.`, false);
+    speak(`어라, "${q}"는 오늘 시세표에 안 보이네요! 직원분께 말씀해 주시면 바로 확인해서 알려 드릴게요.`, "think");
   } else if (hits.length === 1) {
     const it = hits[0];
     const label = curType === "move" ? "번호이동" : "기기변경";
     const val = curType === "move" ? it.move : it.change;
-    speak(`${it.c} ${it.m} ${label} 기준 ${val}이에요. ${it.plan} 조건이고, 자세한 내용은 직원과 함께 확인해요.`, true);
+    speak(`오, ${it.c} ${it.m} 잘 보셨어요! ${label} 기준 ${val}이고요, ${it.plan} 조건이에요. 자세한 건 직원분과 함께 확인해요!`, "wow");
   } else {
     const label = curType === "move" ? "번호이동" : "기기변경";
     const top = hits.slice(0, 3).map(it => `${it.c} ${it.m} ${curType === "move" ? it.move : it.change}`).join(", ");
-    speak(`${curQuery || "요청하신 기종"} ${label} 기준으로 ${top} 안내해 드려요. 아래 카드를 누르시면 자세히 보여 드릴게요.`, true);
+    speak(`오~ ${matched.label} 궁금하시죠? ${label} 기준으로 ${top} 준비돼 있어요! 아래 카드 누르시면 더 자세히 알려 드릴게요.`, "happy");
   }
 }
 
@@ -726,19 +881,18 @@ function setListeningUI(on) {
 function startListening() {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) {
-    speak("이 브라우저에서는 음성 인식이 지원되지 않아요. 공기계 크롬으로 열어 주세요.", false);
+    speak("이 브라우저에서는 음성 인식이 지원되지 않아요. 공기계 크롬으로 열어 주세요.", "think");
     return;
   }
-  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  stopAudio();
   if (recognition) { try { recognition.abort(); } catch (_) {} }
-
   recognition = new SR();
   recognition.lang = "ko-KR";
   recognition.interimResults = true;
   recognition.maxAlternatives = 1;
 
   let finalTranscript = "";
-  recognition.onstart = () => setListeningUI(true);
+  recognition.onstart = () => { setListeningUI(true); setMood("wow"); };
   recognition.onresult = (e) => {
     let interim = "";
     for (let i = e.resultIndex; i < e.results.length; i++) {
@@ -751,24 +905,19 @@ function startListening() {
   recognition.onerror = (e) => {
     setListeningUI(false);
     if (e.error === "not-allowed") {
-      speak("마이크 권한을 허용해 주세요. HTTPS 주소나 크롬 설정에서 허용할 수 있어요.", false);
+      speak("마이크 권한을 허용해 주세요! HTTPS 주소인지도 확인해 주세요.", "think");
     }
   };
   recognition.onend = () => {
     setListeningUI(false);
-    if (finalTranscript.trim()) {
-      handleQuery(finalTranscript.trim());
-    }
+    if (finalTranscript.trim()) handleQuery(finalTranscript.trim());
   };
   recognition.start();
 }
 
 micBtn.addEventListener("click", () => {
-  if (isListening) {
-    if (recognition) recognition.stop();
-  } else {
-    startListening();
-  }
+  if (isListening) { if (recognition) recognition.stop(); }
+  else startListening();
 });
 
 stopBtn.addEventListener("click", () => {
@@ -776,9 +925,9 @@ stopBtn.addEventListener("click", () => {
   loopBtn.classList.remove("active");
   loopBtn.textContent = "연속듣기 OFF";
   if (recognition) { try { recognition.abort(); } catch (_) {} }
-  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  stopAudio();
   setListeningUI(false);
-  faceWrap.classList.remove("talking");
+  setMood("idle");
 });
 
 loopBtn.addEventListener("click", () => {
@@ -792,25 +941,32 @@ voiceBtn.addEventListener("click", () => {
   soundOn = !soundOn;
   voiceBtn.textContent = soundOn ? "소리 ON" : "소리 OFF";
   voiceBtn.classList.toggle("active", soundOn);
-  if (!soundOn && "speechSynthesis" in window) window.speechSynthesis.cancel();
+  if (!soundOn) stopAudio();
 });
-voiceBtn.classList.add("active");
 
 cfgBtn.addEventListener("click", () => settingsPanel.classList.toggle("open"));
 document.getElementById("saveKeyBtn").addEventListener("click", () => {
-  const v = apiKeyInput.value.trim();
-  localStorage.setItem("ddonggap_gemini_key", v);
-  keyStatus.textContent = v ? "저장됨 (AI 연결)" : "내장 시세표 모드";
-  speak(v ? "AI 키를 저장했어요. 이제 더 자연스럽게 대답할게요!" : "내장 시세표 모드로 동작해요.", true);
+  localStorage.setItem("ddonggap_gemini_key", apiKeyInput.value.trim());
+  localStorage.setItem("ddonggap_voice_name", voiceNameSel.value);
+  localStorage.setItem("ddonggap_ai_voice", aiVoiceToggle.value);
+  updateKeyStatus();
+  speak("오~ 설정 저장 완료예요! 이제 감정 듬뿍 담아서 대답해 드릴게요!", "wink");
 });
 document.getElementById("clearKeyBtn").addEventListener("click", () => {
   localStorage.removeItem("ddonggap_gemini_key");
   apiKeyInput.value = "";
-  keyStatus.textContent = "내장 시세표 모드";
+  updateKeyStatus();
+  speak("키를 지웠어요. 기본 시세표 모드로 동작해요.", "idle");
 });
 
 faceWrap.addEventListener("click", () => {
-  speak("안녕하세요, 폰값똥값 똥값이예요! 오늘 시세 궁금하신 기종 말씀해 주세요.", true);
+  const arr = [
+    ["윙크! 폰값똥값 똥값이예요. 오늘 어떤 폰 보고 계세요?", "wink"],
+    ["오, 저 부르셨어요? 갤럭시 S26이랑 아이폰 18 Pro 시세 바로 알려 드릴 수 있어요!", "wow"],
+    ["반가워요~ 궁금한 거 편하게 말 걸어 주세요!", "happy"]
+  ];
+  const [t, m] = arr[Math.floor(Math.random() * arr.length)];
+  speak(t, m);
 });
 
 document.querySelectorAll(".qbtn[data-q]").forEach(b => {
@@ -825,6 +981,7 @@ askForm.addEventListener("submit", e => {
 document.querySelectorAll("#carrierSeg button").forEach(b => {
   b.addEventListener("click", () => {
     curCarrier = b.dataset.c;
+    if (curCarrier === "ALL") curQuery = "";
     syncSeg();
     render();
   });
@@ -844,7 +1001,7 @@ cardsEl.addEventListener("click", e => {
   const it = ITEMS[Number(card.dataset.idx)];
   const label = curType === "move" ? "번호이동" : "기기변경";
   const val = curType === "move" ? it.move : it.change;
-  speak(`${it.c} ${it.m} ${label} 기준 ${val}이에요. ${it.plan}. 미가입 시 추가: ${it.extra}. ${it.date}.`, true);
+  speak(`${it.c} ${it.m} ${label} 기준 ${val}이에요! ${it.plan} 조건이고, 미가입 시 추가 금액은 ${it.extra}예요. ${it.date}.`, "wink");
 });
 
 render();
